@@ -1,0 +1,188 @@
+|<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="HAIFA, auditoría forense híbrida de comprobantes peruanos">
+  <title>HAIFA · Auditoría forense</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="HAIFA, inicio">
+      <span class="brand-mark" aria-hidden="true">H</span>
+      <span><strong>HAIFA</strong><small>Herramienta Analítica de Inferencia Forense Artificial</small> haifa-iforest-1.0</span>
+    </a>
+    <div class="system-status" id="system-status" role="status">
+      <span class="status-dot"></span><span>Comprobando sistema</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Control previo de comprobantes</p>
+        <h1>Una revisión clara antes de decidir.</h1>
+        <p class="hero-copy">Carga un comprobante, confirma la lectura y recibe un análisis explicable basado en historial, reglas contables e inteligencia artificial.</p>
+      </div>
+      <div class="privacy-note">
+        <span aria-hidden="true">◒</span>
+        <div><small>La imagen no se almacena en HAIFA.</small></div>
+      </div>
+    </section>
+
+    <nav class="steps" aria-label="Progreso del análisis">
+      <div class="step is-active" data-step="1"><span>1</span><p><strong>Cargar</strong><small>Comprobante</small></p></div>
+      <div class="step" data-step="2"><span>2</span><p><strong>Confirmar</strong><small>Datos extraídos</small></p></div>
+      <div class="step" data-step="3"><span>3</span><p><strong>Evaluar</strong><small>Riesgo y evidencia</small></p></div>
+    </nav>
+
+    <section class="workspace panel" id="upload-section">
+      <div class="section-heading">
+        <div><p class="section-number">01</p><h2>Carga el comprobante</h2></div>
+        <p>Facturas, boletas o recibos por honorarios en JPG, PNG o WebP.</p>
+      </div>
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-describedby="file-rules">
+        <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <div class="upload-icon" aria-hidden="true">↑</div>
+        <h3>Arrastra la imagen aquí</h3>
+        <p>o <button class="text-button" id="select-file" type="button">selecciónala desde tu equipo</button></p>
+        <small id="file-rules">Tamaño máximo: 10 MB</small>
+      </div>
+      <div class="file-card is-hidden" id="file-card">
+        <img id="image-preview" alt="Vista previa del comprobante seleccionado">
+        <div><strong id="file-name"></strong><small id="file-size"></small></div>
+        <button type="button" class="ghost-button" id="change-file">Cambiar</button>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary-button" id="extract-button" disabled>Extraer datos <span>→</span></button>
+      </div>
+    </section>
+
+    <section class="workspace panel is-hidden" id="confirm-section">
+      <div class="section-heading">
+        <div><p class="section-number">02</p><h2>Confirma la lectura</h2></div>
+        <p>Corrige cualquier dato antes de ejecutar la evaluación.</p>
+      </div>
+      <div class="ocr-layout">
+        <aside class="document-preview"><img id="confirm-preview" alt="Comprobante que se está verificando"></aside>
+        <form id="confirm-form" class="document-form">
+          <div class="form-block">
+            <h3>Identificación</h3>
+            <div class="form-grid">
+              <label>Tipo de comprobante<select name="document_type" required>
+                <option value="factura">Factura</option><option value="boleta">Boleta</option>
+                <option value="recibo_honorarios">Recibo por honorarios</option><option value="desconocido">Desconocido</option>
+              </select></label>
+              <label>RUC del proveedor<input name="ruc_supplier" inputmode="numeric" maxlength="11" required></label>
+              <label class="span-2">Razón social o nombre<input name="supplier_name" maxlength="160"></label>
+              <label>Serie y número<input name="document_number" maxlength="40" required></label>
+              <label>Fecha de emisión<input name="issue_date" type="date" required></label>
+              <label class="span-2">Categoría<select name="category" required>
+                <option value="materiales_construccion">Materiales de construcción</option>
+                <option value="herramientas">Herramientas</option>
+                <option value="ferreteria_fijaciones">Ferretería y fijaciones</option>
+                <option value="electricidad">Electricidad</option><option value="plomeria">Plomería</option>
+                <option value="seguridad_industrial">Seguridad industrial</option><option value="transporte">Transporte</option>
+                <option value="alimentacion_hotel">Alimentación u hotel</option>
+                <option value="servicios_profesionales">Servicios profesionales</option><option value="otros">Otros</option>
+              </select></label>
+            </div>
+          </div>
+          <div class="form-block">
+            <h3>Importes</h3>
+            <div class="form-grid money-grid">
+              <label>Moneda<select name="currency"><option value="PEN">Soles (PEN)</option><option value="USD">Dólares (USD)</option></select></label>
+              <label>Tipo de cambio<input name="exchange_rate" type="number" min="0.001" max="10" step="0.001" placeholder="Solo para USD"></label>
+              <label>Subtotal<input name="subtotal" type="number" min="0" step="0.01" required></label>
+              <label>IGV<input name="igv_amount" type="number" min="0" step="0.01" required></label>
+              <label>Tasa tributaria (%)<input name="tax_rate" type="number" min="0" max="100" step="0.1" required></label>
+              <label>Retención de renta<input name="retention_amount" type="number" min="0" step="0.01" required></label>
+              <label>Total<input name="total" type="number" min="0" step="0.01" required></label>
+              <label>Monto pagable<input name="amount_payable" type="number" min="0" step="0.01"></label>
+              <label class="span-2">Concepto<textarea name="concept" rows="3" maxlength="800"></textarea></label>
+            </div>
+          </div>
+          <div class="ocr-advice" id="ocr-advice"></div>
+          <div class="actions actions-split">
+            <button type="button" class="ghost-button" id="back-button">← Volver</button>
+            <button type="submit" class="primary-button">Confirmar y evaluar <span>→</span></button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="workspace is-hidden" id="result-section" aria-live="polite">
+      <article class="verdict panel" id="verdict-card">
+        <div class="risk-gauge" aria-hidden="true"><span id="risk-score">0</span><small>/ 100</small></div>
+        <div class="verdict-main">
+          <p class="eyebrow">Dictamen orientativo</p>
+          <div class="risk-title"><span class="risk-light"></span><h2 id="risk-level">Riesgo</h2></div>
+          <p id="executive-summary"></p>
+        </div>
+        <div class="verdict-action"><small>Acción recomendada</small><strong id="recommendation"></strong></div>
+      </article>
+
+      <div class="result-grid">
+        <article class="panel evidence-panel">
+          <div class="section-heading compact"><div><p class="section-number">Hallazgos</p><h2>Evidencia para decidir</h2></div></div>
+          <div id="findings-list" class="findings-list"></div>
+        </article>
+        <aside class="panel metrics-panel">
+          <div class="metrics-title"><div><p class="section-number">Contexto estadístico</p><h2>Comparación del monto</h2></div><span class="data-badge" id="metric-data-origin">—</span></div>
+          <div class="amount-highlight"><small>Monto analizado en PEN</small><strong id="metric-amount">—</strong></div>
+          <section class="metric-section">
+            <h3>Referencia del proveedor</h3>
+            <dl>
+              <div><dt>Mediana histórica</dt><dd id="metric-median">—</dd></div>
+              <div><dt>Rango central P25–P75</dt><dd id="metric-range">—</dd></div>
+              <div><dt>Percentil 95</dt><dd id="metric-p95">—</dd></div>
+              <div><dt>Operaciones utilizadas</dt><dd id="metric-history">—</dd></div>
+              <div><dt>Calidad de comparación</dt><dd id="metric-quality">—</dd></div>
+            </dl>
+          </section>
+          <section class="metric-section">
+            <h3>Desviación observada</h3>
+            <dl>
+              <div><dt>Percentil del monto</dt><dd id="metric-amount-percentile">—</dd></div>
+              <div><dt>Veces sobre la mediana</dt><dd id="metric-multiple">—</dd></div>
+              <div><dt>Z-score robusto</dt><dd id="metric-robust-z">—</dd></div>
+              <div><dt>Isolation Forest</dt><dd id="metric-percentile">—</dd></div>
+            </dl>
+          </section>
+          <details class="technical-details">
+            <summary>Ver detalle técnico</summary>
+            <dl>
+              <div><dt>Media histórica</dt><dd id="metric-mean">—</dd></div>
+              <div><dt>Desviación estándar</dt><dd id="metric-std">—</dd></div>
+              <div><dt>Z-score clásico</dt><dd id="metric-zscore">—</dd></div>
+              <div><dt>Z-score logarítmico</dt><dd id="metric-logz">—</dd></div>
+              <div><dt>Coeficiente de variación</dt><dd id="metric-cv">—</dd></div>
+              <div><dt>Percentil 99</dt><dd id="metric-p99">—</dd></div>
+              <div><dt>Última operación</dt><dd id="metric-last">—</dd></div>
+              <div><dt>Score Isolation Forest</dt><dd id="metric-isolation-score">—</dd></div>
+              <div><dt>Versión del modelo</dt><dd id="metric-model">—</dd></div>
+            </dl>
+          </details>
+          <p class="provider-context" id="provider-context"></p>
+        </aside>
+      </div>
+      <article class="panel breakdown-panel">
+        <div class="section-heading compact">
+          <div><p class="section-number">Trazabilidad</p><h2>Cómo se construyó el riesgo</h2></div>
+          <p id="risk-score-detail"></p>
+        </div>
+        <div class="risk-components" id="risk-components"></div>
+      </article>
+      <p class="disclaimer" id="disclaimer"></p>
+      <div class="actions"><button type="button" class="primary-button" id="new-analysis">Analizar otro comprobante</button></div>
+    </section>
+  </main>
+
+  <div class="loading is-hidden" id="loading" role="status" aria-live="assertive">
+    <div class="spinner"></div><strong id="loading-title">Procesando comprobante</strong><p id="loading-copy">Esto puede tomar unos segundos.</p>
+  </div>
+  <div class="toast is-hidden" id="toast" role="alert"></div>
+  <script src="app/app.js" defer></script>
+</body>
+</html>

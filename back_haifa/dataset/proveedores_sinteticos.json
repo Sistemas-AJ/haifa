@@ -1,0 +1,590 @@
+[
+  {
+    "ruc": "20881399866",
+    "name": "Logística XHXT S.L.N.E S.A.",
+    "category": "materiales_construccion",
+    "typical_amount": 5797.8,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20973091141",
+    "name": "Tudela y Sainz S.A.U S.A.",
+    "category": "seguridad_industrial",
+    "typical_amount": 1483.93,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20753645561",
+    "name": "Consultoría QXQ S.L. S.A.C.",
+    "category": "materiales_construccion",
+    "typical_amount": 6958.16,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20188447296",
+    "name": "Gallo y asociados S.C.P S.R.L.",
+    "category": "plomeria",
+    "typical_amount": 964.62,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20616987161",
+    "name": "Peñalver & Asociados S.L. S.A.",
+    "category": "herramientas",
+    "typical_amount": 1709.78,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20846978802",
+    "name": "Instalaciones XTK S.Coop. E.I.R.L.",
+    "category": "herramientas",
+    "typical_amount": 1856.91,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20819672734",
+    "name": "Hermanos Parra S.Coop. S.A.C.",
+    "category": "seguridad_industrial",
+    "typical_amount": 1527.71,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20778486483",
+    "name": "Servicios CTWP S.L.N.E S.A.",
+    "category": "electricidad",
+    "typical_amount": 1968.74,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20663440021",
+    "name": "Rómulo Zamorano Jordán S.L.L. S.A.",
+    "category": "seguridad_industrial",
+    "typical_amount": 1269.32,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20753477871",
+    "name": "Armida Villaverde Amaya S.Coop. S.A.C.",
+    "category": "seguridad_industrial",
+    "typical_amount": 1472.2,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20571784727",
+    "name": "Comercial Zabala S.L.N.E S.A.",
+    "category": "transporte",
+    "typical_amount": 1263.3,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20475136277",
+    "name": "Plinio Román Soriano - Servicios Profesionales",
+    "category": "servicios_profesionales",
+    "typical_amount": 4041.88,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20798193318",
+    "name": "Tecnologías Granados S.L.L. S.R.L.",
+    "category": "materiales_construccion",
+    "typical_amount": 4927.07,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20520599721",
+    "name": "Talleres YWZC S.Coop. S.A.",
+    "category": "plomeria",
+    "typical_amount": 1341.37,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20984162295",
+    "name": "Tecnologías Quesada y asociados S.A.D S.A.",
+    "category": "electricidad",
+    "typical_amount": 1082.62,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20283601618",
+    "name": "Alimentación Aparicio & Asociados S.L. S.R.L.",
+    "category": "herramientas",
+    "typical_amount": 741.8,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20008754757",
+    "name": "Nieves Yáñez Tovar S.Com. S.A.",
+    "category": "electricidad",
+    "typical_amount": 2173.6,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20992298368",
+    "name": "Eladio Torralba - Servicios Profesionales",
+    "category": "servicios_profesionales",
+    "typical_amount": 3065.73,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20318603201",
+    "name": "Ariadna Valencia Rovira S.Coop. S.A.C.",
+    "category": "ferreteria_fijaciones",
+    "typical_amount": 1189.47,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20370283827",
+    "name": "Hermanos Moliner S.Coop. E.I.R.L.",
+    "category": "ferreteria_fijaciones",
+    "typical_amount": 575.77,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20686164251",
+    "name": "Supermercados LYNV S.A. S.A.",
+    "category": "herramientas",
+    "typical_amount": 1004.16,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20647258779",
+    "name": "Tello y Baró S.L. S.R.L.",
+    "category": "ferreteria_fijaciones",
+    "typical_amount": 525.09,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20330175681",
+    "name": "Raimundo Bárcena Ferreras S.L. E.I.R.L.",
+    "category": "seguridad_industrial",
+    "typical_amount": 1439.37,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20525898319",
+    "name": "Blanca Sancho Alcalá - Servicios Profesionales",
+    "category": "servicios_profesionales",
+    "typical_amount": 3057.21,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20939494821",
+    "name": "Alimentación EWE S.L. S.R.L.",
+    "category": "herramientas",
+    "typical_amount": 848.35,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20621052188",
+    "name": "Consultoría Castellana S.L. S.A.C.",
+    "category": "materiales_construccion",
+    "typical_amount": 3277.2,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20524410649",
+    "name": "Minería Cortes & Asociados S.Com. S.A.C.",
+    "category": "herramientas",
+    "typical_amount": 1514.41,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20304118955",
+    "name": "Jenny Cepeda Gisbert S.Coop. S.A.",
+    "category": "materiales_construccion",
+    "typical_amount": 3284.84,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20906593972",
+    "name": "Instalaciones Blasco S.Com. S.A.C.",
+    "category": "electricidad",
+    "typical_amount": 1298.18,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20846450603",
+    "name": "Desarrollo Maza S.Coop. S.R.L.",
+    "category": "plomeria",
+    "typical_amount": 920.76,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20146590854",
+    "name": "Comas y Viña S.L.L. S.A.C.",
+    "category": "herramientas",
+    "typical_amount": 1052.57,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20129110288",
+    "name": "Alcalá y Camino S.Com. S.R.L.",
+    "category": "plomeria",
+    "typical_amount": 1036.28,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20925666361",
+    "name": "Comercial HWX S.A. E.I.R.L.",
+    "category": "materiales_construccion",
+    "typical_amount": 5149.81,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20088642300",
+    "name": "Nacio Mateos Sandoval S.Com. S.A.",
+    "category": "materiales_construccion",
+    "typical_amount": 1684.04,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20529128089",
+    "name": "Transportes DPI S.Coop. S.R.L.",
+    "category": "ferreteria_fijaciones",
+    "typical_amount": 1405.39,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20500370387",
+    "name": "Navarrete y Segarra S.Coop. S.A.",
+    "category": "electricidad",
+    "typical_amount": 2080.55,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20538453553",
+    "name": "Servicios KV S.A. S.A.",
+    "category": "plomeria",
+    "typical_amount": 1203.69,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20794326275",
+    "name": "Hnos Fabregat S.Coop. S.R.L.",
+    "category": "electricidad",
+    "typical_amount": 2137.42,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20860214581",
+    "name": "Grupo Gil S.L. E.I.R.L.",
+    "category": "seguridad_industrial",
+    "typical_amount": 1369.7,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20108394901",
+    "name": "Distribuciones Estevez S.Com. S.A.",
+    "category": "plomeria",
+    "typical_amount": 1993.27,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20828112652",
+    "name": "Ribas y Bermúdez S.Com. S.R.L.",
+    "category": "ferreteria_fijaciones",
+    "typical_amount": 1062.74,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20932448450",
+    "name": "Minería Díaz S.C.P S.A.",
+    "category": "materiales_construccion",
+    "typical_amount": 2313.94,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20097658286",
+    "name": "Melisa Ricart Maestre S.Coop. S.R.L.",
+    "category": "materiales_construccion",
+    "typical_amount": 1753.34,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20201805156",
+    "name": "Vives y asociados S.Com. E.I.R.L.",
+    "category": "ferreteria_fijaciones",
+    "typical_amount": 754.73,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20321571167",
+    "name": "Construcción Gargallo & Asociados S.A. S.R.L.",
+    "category": "electricidad",
+    "typical_amount": 1004.68,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20577188352",
+    "name": "Talleres RCRS S.A. S.A.",
+    "category": "electricidad",
+    "typical_amount": 1760.1,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20511174431",
+    "name": "Hermanos Crespo S.Com. S.A.",
+    "category": "alimentacion_hotel",
+    "typical_amount": 223.97,
+    "special_tax_eligible": true
+  },
+  {
+    "ruc": "20557652371",
+    "name": "Consultoría Integrales S.Coop. S.R.L.",
+    "category": "ferreteria_fijaciones",
+    "typical_amount": 650.97,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20569632791",
+    "name": "Instalaciones Integrales S.L. E.I.R.L.",
+    "category": "seguridad_industrial",
+    "typical_amount": 1270.91,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20515474286",
+    "name": "Construcción Laguna S.A. E.I.R.L.",
+    "category": "ferreteria_fijaciones",
+    "typical_amount": 1162.61,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20281449762",
+    "name": "Donoso y Camino S.L. S.R.L.",
+    "category": "herramientas",
+    "typical_amount": 1482.33,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20517883655",
+    "name": "Esteve & Asociados S.Coop. S.A.C.",
+    "category": "plomeria",
+    "typical_amount": 1504.33,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20204842591",
+    "name": "Comercializadora Manuel y asociados S.A. S.A.",
+    "category": "alimentacion_hotel",
+    "typical_amount": 452.94,
+    "special_tax_eligible": true
+  },
+  {
+    "ruc": "20775003147",
+    "name": "Comercializadora Alcalá y asociados S.L.N.E E.I.R.L.",
+    "category": "transporte",
+    "typical_amount": 623.29,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20849518381",
+    "name": "Soluciones Alcántara & Asociados S.A. S.A.C.",
+    "category": "seguridad_industrial",
+    "typical_amount": 1420.23,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20373924190",
+    "name": "Hermanos Casado S.A. E.I.R.L.",
+    "category": "materiales_construccion",
+    "typical_amount": 3832.41,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20460288372",
+    "name": "Miró y asociados S.Coop. S.R.L.",
+    "category": "materiales_construccion",
+    "typical_amount": 5124.55,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20597475404",
+    "name": "Hnos Molina S.Coop. E.I.R.L.",
+    "category": "herramientas",
+    "typical_amount": 2001.75,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20547354860",
+    "name": "Teodosio Carreras Perelló S.L.L. S.A.C.",
+    "category": "materiales_construccion",
+    "typical_amount": 3226.32,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20188479180",
+    "name": "Restauración Manzanares y asociados S.A. S.R.L.",
+    "category": "seguridad_industrial",
+    "typical_amount": 1693.97,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20552182481",
+    "name": "Alvarez y Lucena S.L. S.A.",
+    "category": "ferreteria_fijaciones",
+    "typical_amount": 1028.84,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20930733688",
+    "name": "Consultoría Martinez y asociados S.Com. E.I.R.L.",
+    "category": "electricidad",
+    "typical_amount": 2068.67,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20472855680",
+    "name": "Hermanos Figueroa S.Coop. E.I.R.L.",
+    "category": "ferreteria_fijaciones",
+    "typical_amount": 1147.97,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20822290044",
+    "name": "Distribuciones GBBF S.L.N.E E.I.R.L.",
+    "category": "materiales_construccion",
+    "typical_amount": 5830.73,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20852722020",
+    "name": "Banca Privada Rodriguez & Asociados S.Com. S.A.",
+    "category": "materiales_construccion",
+    "typical_amount": 5242.8,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20780438585",
+    "name": "Pi y Heras S.L. S.A.",
+    "category": "electricidad",
+    "typical_amount": 698.57,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20528070010",
+    "name": "Desarrollo Iberia S.Coop. S.R.L.",
+    "category": "materiales_construccion",
+    "typical_amount": 3488.98,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20028316632",
+    "name": "Jara y Coloma S.A.T. E.I.R.L.",
+    "category": "herramientas",
+    "typical_amount": 2404.93,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20735286677",
+    "name": "Hermanos Tejero S.Com. E.I.R.L.",
+    "category": "materiales_construccion",
+    "typical_amount": 6188.34,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20789713317",
+    "name": "Bernardita Borrás Escobar - Servicios Profesionales",
+    "category": "servicios_profesionales",
+    "typical_amount": 3507.66,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20921236361",
+    "name": "Hermanos Niño S.L. E.I.R.L.",
+    "category": "herramientas",
+    "typical_amount": 697.39,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20445607879",
+    "name": "Barbero & Asociados S.L. S.R.L.",
+    "category": "electricidad",
+    "typical_amount": 2124.75,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20212835766",
+    "name": "Tecnologías Castellana S.L.N.E S.A.C.",
+    "category": "ferreteria_fijaciones",
+    "typical_amount": 1139.54,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20854177584",
+    "name": "Servicios Palomino S.L.N.E S.A.C.",
+    "category": "alimentacion_hotel",
+    "typical_amount": 540.28,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20401901877",
+    "name": "Inmobiliaria Internacionales S.L.L. S.A.",
+    "category": "seguridad_industrial",
+    "typical_amount": 1147.75,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20979780258",
+    "name": "Palomar y asociados S.L. S.A.C.",
+    "category": "seguridad_industrial",
+    "typical_amount": 574.92,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20284001983",
+    "name": "Teófila Miguel Expósito S.A. S.R.L.",
+    "category": "herramientas",
+    "typical_amount": 887.11,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20473573637",
+    "name": "Corral y Tormo S.L.N.E S.R.L.",
+    "category": "plomeria",
+    "typical_amount": 1290.91,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20739273197",
+    "name": "Zabala y asociados S.L. S.A.",
+    "category": "ferreteria_fijaciones",
+    "typical_amount": 973.2,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20073608725",
+    "name": "Compañía Martínez S.Com. S.R.L.",
+    "category": "ferreteria_fijaciones",
+    "typical_amount": 744.7,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20690598281",
+    "name": "Desarrollo Cabrero & Asociados S.Coop. S.R.L.",
+    "category": "herramientas",
+    "typical_amount": 892.41,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20918276115",
+    "name": "Banco Pozuelo y asociados S.Coop. S.A.",
+    "category": "seguridad_industrial",
+    "typical_amount": 1468.52,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20033042842",
+    "name": "Construcción Boada S.A. S.A.C.",
+    "category": "ferreteria_fijaciones",
+    "typical_amount": 1521.51,
+    "special_tax_eligible": false
+  },
+  {
+    "ruc": "20038178050",
+    "name": "Múgica y Jurado S.Com. S.A.",
+    "category": "herramientas",
+    "typical_amount": 2674.73,
+    "special_tax_eligible": false
+  }
+]

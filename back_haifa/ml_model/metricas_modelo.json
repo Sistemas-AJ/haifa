@@ -1,0 +1,32 @@
+{
+  "model": "IsolationForest",
+  "model_version": "haifa-iforest-1.0",
+  "trained_at": "2026-10-01T21:47:30.257120+00:00",
+  "seed": 2026,
+  "training_rows": 36000,
+  "test_rows": 12500,
+  "threshold": -0.03700766703088538,
+  "precision": 0.11882,
+  "recall": 0.562,
+  "f1": 0.19616,
+  "roc_auc": 0.68005,
+  "average_precision": 0.09593,
+  "confusion_matrix": {
+    "true_negative": 9916,
+    "false_positive": 2084,
+    "false_negative": 219,
+    "true_positive": 281
+  },
+  "hybrid_review": {
+    "precision": 0.67024,
+    "recall": 1.0,
+    "f1": 0.80257,
+    "confusion_matrix": {
+      "true_negative": 11754,
+      "false_positive": 246,
+      "false_negative": 0,
+      "true_positive": 500
+    }
+  },
+  "scope": "Métricas sobre datos sintéticos; no equivalen a validación con comprobantes reales."
+}

@@ -1,0 +1,40 @@
+[project]
+name = "back-haifa"
+version = "0.1.0"
+description = "HAIFA: prueba de concepto de auditoria forense hibrida para comprobantes peruanos"
+readme = "README.md"
+authors = [
+    { name = "SarahAjServer", email = "SarahAjServer@sarah.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.141.1",
+    "faker>=37.8.0",
+    "joblib>=1.5.2",
+    "numpy>=2.3.0",
+    "openai>=2.8.0",
+    "pandas>=2.3.0",
+    "pillow>=12.0.0",
+    "pydantic-settings>=2.11.0",
+    "python-multipart>=0.0.20",
+    "scikit-learn>=1.7.0",
+    "uvicorn[standard]>=0.38.0",
+]
+
+[project.scripts]
+back-haifa = "back_haifa.main:run"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=8.4.0",
+    "pytest-cov>=7.0.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.20,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
