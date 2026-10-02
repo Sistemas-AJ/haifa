@@ -9,7 +9,6 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
-PROJECT_ROOT = BACKEND_ROOT.parent
 
 
 class Settings(BaseSettings):
@@ -32,15 +31,6 @@ class Settings(BaseSettings):
     default_usd_pen_rate: float = Field(
         default=3.75, alias="DEFAULT_USD_PEN_RATE", gt=0
     )
-    allowed_origins: str = Field(
-        default="http://localhost:8000,http://127.0.0.1:8000",
-        alias="ALLOWED_ORIGINS",
-    )
-
-    @property
-    def cors_origins(self) -> list[str]:
-        return [item.strip() for item in self.allowed_origins.split(",") if item.strip()]
-
     @property
     def model_path(self) -> Path:
         return BACKEND_ROOT / "ml_model" / "modelo_forense.joblib"

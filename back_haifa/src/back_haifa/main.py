@@ -1,4 +1,4 @@
-"""Aplicación FastAPI, validación de archivos y publicación del frontend local."""
+"""API FastAPI interna y validación de comprobantes; no publica el frontend."""
 
 from __future__ import annotations
 
@@ -8,12 +8,11 @@ from contextlib import asynccontextmanager
 
 import uvicorn
 from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse, Response
+from fastapi.responses import JSONResponse
 from PIL import Image, UnidentifiedImageError
 
 from .agent import analyze_document, extract_document
-from .config import PROJECT_ROOT, get_settings
+from .config import get_settings
 from .schemas import AnalysisResponse, HealthResponse, OCRDocument, OCRResponse
 from .stats_engine import load_assets
 
@@ -37,13 +36,6 @@ app = FastAPI(
     version="0.1.0",
     description="Auditoría forense híbrida para comprobantes peruanos.",
     lifespan=lifespan,
-)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.cors_origins,
-    allow_credentials=False,
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
 )
 
 
@@ -97,31 +89,8 @@ async def analyze(document: OCRDocument) -> AnalysisResponse:
     return analyze_document(document, settings)
 
 
-frontend_dir = PROJECT_ROOT / "frontend"
-
-
-@app.get("/", response_class=HTMLResponse, include_in_schema=False)
-async def frontend_index() -> HTMLResponse:
-    return HTMLResponse((frontend_dir / "index.html").read_text(encoding="utf-8"))
-
-
-@app.get("/estilos.css", include_in_schema=False)
-async def frontend_styles() -> Response:
-    return Response(
-        (frontend_dir / "estilos.css").read_text(encoding="utf-8"),
-        media_type="text/css",
-    )
-
-
-@app.get("/app/app.js", include_in_schema=False)
-async def frontend_script() -> Response:
-    return Response(
-        (frontend_dir / "app" / "app.js").read_text(encoding="utf-8"),
-        media_type="application/javascript",
-    )
-
-
 def run() -> None:
+    # Solo escucha en loopback; Nginx es el único punto de entrada en la VPS.
     uvicorn.run("back_haifa.main:app", host="127.0.0.1", port=8000, reload=False)
 
 

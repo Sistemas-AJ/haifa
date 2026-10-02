@@ -39,13 +39,32 @@ uv run python dataset/generador_faker.py
 uv run python ml_model/train.py
 ```
 
-Ejecuta todo —API y frontend— con:
+Para desarrollo local, inicia el backend interno:
 
 ```bash
+cd back_haifa
 uv run back-haifa
 ```
 
-Abre <http://127.0.0.1:8000>. La documentación interactiva está en <http://127.0.0.1:8000/docs>.
+En otra terminal inicia el frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Abre <http://127.0.0.1:5173>. Vite sirve el HTML y reenvía `/api/...` por loopback hacia FastAPI en `127.0.0.1:8000`. El navegador nunca llama directamente al puerto `8000`.
+
+Para la VPS, genera el frontend con `npm run build`. Nginx publica `frontend/dist/` y realiza exactamente el mismo reenvío interno mediante [`frontend/nginx.conf`](frontend/nginx.conf).
+
+```text
+Navegador ──HTTPS──> Nginx (frontend y /api)
+                           │
+                           └── loopback ──> FastAPI 127.0.0.1:8000
+```
+
+El JavaScript solo utiliza rutas relativas `/api/...`. En local las resuelve el proxy de Vite; en la VPS, el proxy de Nginx. La política CSP de producción limita sus conexiones al mismo origen, por lo que el navegador nunca conoce la dirección interna del backend ni se conecta directamente a los proveedores LLM.
 
 ## Flujo
 
@@ -77,4 +96,6 @@ haifa/
 │   ├── src/back_haifa/          # API, agente, esquemas y motor estadístico
 │   └── tests/                   # Pruebas unitarias y de integración
 └── frontend/                    # Interfaz Vanilla HTML/CSS/JS
+    ├── vite.config.js           # Proxy local /api → FastAPI
+    └── nginx.conf               # Proxy de VPS /api → FastAPI
 ```

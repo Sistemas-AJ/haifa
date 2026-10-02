@@ -22,14 +22,13 @@ async def test_health_ready() -> None:
 
 
 @pytest.mark.anyio
-async def test_metrics_and_frontend_are_served() -> None:
+async def test_metrics_are_served_but_frontend_is_not() -> None:
     async with api_client() as client:
         metrics = await client.get("/api/v1/model/metrics")
         home = await client.get("/")
     assert metrics.status_code == 200
     assert "hybrid_review" in metrics.json()
-    assert home.status_code == 200
-    assert "HAIFA" in home.text
+    assert home.status_code == 404
 
 
 @pytest.mark.anyio

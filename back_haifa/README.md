@@ -1,6 +1,6 @@
 # Backend HAIFA
 
-Backend FastAPI y motor analítico de la PoC HAIFA. El mismo proceso publica la interfaz que vive en `../frontend`.
+Backend FastAPI y motor analítico de la PoC HAIFA. Es un servicio exclusivamente API: la interfaz de `../frontend` se publica por separado mediante Nginx.
 
 Para comprender el flujo de evaluación, las fuentes de contraste y las limitaciones del histórico sintético, consulte [`../docs/COMO_FUNCIONA.md`](../docs/COMO_FUNCIONA.md).
 
@@ -13,7 +13,7 @@ Para comprender el flujo de evaluación, las fuentes de contraste y las limitaci
 | `model_features.py` | Aplica exactamente las mismas transformaciones en entrenamiento e inferencia. |
 | `stats_engine.py` | Carga el modelo, calcula percentiles y desviaciones robustas, y ejecuta reglas explicables. |
 | `agent.py` | Envía la imagen al modelo multimodal, aplica fallback y coordina function calling. |
-| `main.py` | Expone FastAPI, limita archivos, valida imágenes, configura CORS y sirve la UI. |
+| `main.py` | Expone únicamente la API FastAPI, limita archivos y valida imágenes. |
 | `dataset/generador_faker.py` | Crea el histórico y las anomalías sintéticas con semilla fija. |
 | `ml_model/train.py` | Entrena, calibra, evalúa y exporta el Isolation Forest. |
 
@@ -110,6 +110,8 @@ Las pruebas cubren checksum RUC, proveedor desconocido, fecha futura, descuadre 
 ```bash
 uv run back-haifa
 ```
+
+El proceso escucha únicamente en `127.0.0.1:8000`. En desarrollo, Vite recibe `/api/...` desde el frontend y lo reenvía por loopback. En la VPS hace lo mismo Nginx y no se debe publicar el puerto 8000. Consulte [`../frontend/vite.config.js`](../frontend/vite.config.js) y [`../frontend/nginx.conf`](../frontend/nginx.conf).
 
 Para recarga automática durante desarrollo:
 
