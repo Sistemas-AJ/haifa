@@ -67,6 +67,38 @@ def _json_text(value: str | None) -> dict[str, Any]:
     return json.loads(text)
 
 
+def _is_temperature_error(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return "temperature" in msg and (
+        "unsupported" in msg or "not support" in msg or "default" in msg
+    )
+
+
+def _safe_chat_completion(
+    provider: ProviderClient,
+    messages: list[Any],
+    settings: Settings,
+    default_temperature: float = 0.0,
+    **extra_kwargs: Any,
+) -> Any:
+    kwargs: dict[str, Any] = {
+        "model": provider.model,
+        "messages": messages,
+        **extra_kwargs,
+    }
+    temp = settings.temperature_for(provider.name, default=default_temperature)
+    if temp is not None:
+        kwargs["temperature"] = temp
+
+    try:
+        return provider.client.chat.completions.create(**kwargs)
+    except Exception as exc:
+        if _is_temperature_error(exc) and "temperature" in kwargs:
+            kwargs.pop("temperature", None)
+            return provider.client.chat.completions.create(**kwargs)
+        raise
+
+
 def extract_document(image: bytes, mime_type: str, settings: Settings | None = None) -> OCRResponse:
     settings = settings or get_settings()
     clients = _provider_clients(settings)
@@ -76,10 +108,8 @@ def extract_document(image: bytes, mime_type: str, settings: Settings | None = N
     errors: list[str] = []
     for provider in clients:
         try:
-            response = provider.client.chat.completions.create(
-                model=provider.model,
-                temperature=0,
-                response_format={"type": "json_object"},
+            response = _safe_chat_completion(
+                provider=provider,
                 messages=[
                     {"role": "system", "content": OCR_SYSTEM_PROMPT},
                     {
@@ -90,6 +120,9 @@ def extract_document(image: bytes, mime_type: str, settings: Settings | None = N
                         ],
                     },
                 ],
+                settings=settings,
+                default_temperature=0.0,
+                response_format={"type": "json_object"},
             )
             document = OCRDocument.model_validate(_json_text(response.choices[0].message.content))
             return OCRResponse(document=document, provider=provider.name, model=provider.model)
@@ -167,10 +200,11 @@ def analyze_document(document: OCRDocument, settings: Settings | None = None) ->
                     "content": "Datos confirmados por el usuario:\n" + document.model_dump_json(),
                 },
             ]
-            first = provider.client.chat.completions.create(
-                model=provider.model,
-                temperature=0,
+            first = _safe_chat_completion(
+                provider=provider,
                 messages=messages,
+                settings=settings,
+                default_temperature=0.0,
                 tools=[_tool_schema()],
                 tool_choice={"type": "function", "function": {"name": "evaluar_estadistica"}},
             )
@@ -184,11 +218,12 @@ def analyze_document(document: OCRDocument, settings: Settings | None = None) ->
                     "tool_call_id": call.id,
                     "content": evaluation.model_dump_json(),
                 })
-            final = provider.client.chat.completions.create(
-                model=provider.model,
-                temperature=0.1,
-                response_format={"type": "json_object"},
+            final = _safe_chat_completion(
+                provider=provider,
                 messages=messages,
+                settings=settings,
+                default_temperature=0.1,
+                response_format={"type": "json_object"},
             )
             candidate = _json_text(final.choices[0].message.content)
             for key in report:
