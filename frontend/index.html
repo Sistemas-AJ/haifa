@@ -32,9 +32,9 @@
     </section>
 
     <nav class="steps" aria-label="Progreso del análisis">
-      <div class="step is-active" data-step="1"><span>1</span><p><strong>Cargar</strong><small>Comprobante</small></p></div>
-      <div class="step" data-step="2"><span>2</span><p><strong>Confirmar</strong><small>Datos extraídos</small></p></div>
-      <div class="step" data-step="3"><span>3</span><p><strong>Evaluar</strong><small>Riesgo y evidencia</small></p></div>
+      <div class="step is-active" data-step="1" role="button" tabindex="0"><span>1</span><p><strong>Cargar</strong><small>Comprobante</small></p></div>
+      <div class="step is-disabled" data-step="2" role="button" tabindex="-1"><span>2</span><p><strong>Confirmar</strong><small>Datos extraídos</small></p></div>
+      <div class="step is-disabled" data-step="3" role="button" tabindex="-1"><span>3</span><p><strong>Evaluar</strong><small>Riesgo y evidencia</small></p></div>
     </nav>
 
     <section class="workspace panel" id="upload-section">
@@ -54,7 +54,9 @@
         <div><strong id="file-name"></strong><small id="file-size"></small></div>
         <button type="button" class="ghost-button" id="change-file">Cambiar</button>
       </div>
-      <div class="actions">
+      <div class="actions" id="upload-actions">
+        <button type="button" class="ghost-button is-hidden" id="reextract-button">Reextraer datos</button>
+        <button type="button" class="primary-button is-hidden" id="continue-button">Continuar a confirmación <span>→</span></button>
         <button type="button" class="primary-button" id="extract-button" disabled>Extraer datos <span>→</span></button>
       </div>
     </section>
@@ -106,7 +108,10 @@
           <div class="ocr-advice" id="ocr-advice"></div>
           <div class="actions actions-split">
             <button type="button" class="ghost-button" id="back-button">← Volver</button>
-            <button type="submit" class="primary-button">Confirmar y evaluar <span>→</span></button>
+            <div class="actions-group">
+              <button type="button" class="ghost-button is-hidden" id="to-result-button">Ver evaluación <span>→</span></button>
+              <button type="submit" class="primary-button" id="analyze-button">Confirmar y evaluar <span>→</span></button>
+            </div>
           </div>
         </form>
       </div>
@@ -175,7 +180,10 @@
         <div class="risk-components" id="risk-components"></div>
       </article>
       <p class="disclaimer" id="disclaimer"></p>
-      <div class="actions"><button type="button" class="primary-button" id="new-analysis">Analizar otro comprobante</button></div>
+      <div class="actions actions-split">
+        <button type="button" class="ghost-button" id="back-to-confirm">← Modificar datos</button>
+        <button type="button" class="primary-button" id="new-analysis">Analizar otro comprobante</button>
+      </div>
     </section>
   </main>
 

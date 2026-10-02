@@ -1,7 +1,20 @@
 /* Flujo de UI: selección -> OCR editable -> evaluación -> dictamen. */
 const $ = (selector) => document.querySelector(selector);
 
-const state = { file: null, previewUrl: null, ocr: null };
+const state = {
+  file: null,
+  previewUrl: null,
+  ocr: null,
+  analysisResult: null,
+  currentStep: 1,
+};
+
+const STEP_SECTIONS = {
+  1: "upload",
+  2: "confirm",
+  3: "result",
+};
+
 const sections = {
   upload: $("#upload-section"),
   confirm: $("#confirm-section"),
@@ -25,13 +38,61 @@ function setLoading(active, title = "Procesando comprobante", copy = "Esto puede
   $("#loading").classList.toggle("is-hidden", !active);
 }
 
-function goTo(name, step) {
-  Object.entries(sections).forEach(([key, element]) => element.classList.toggle("is-hidden", key !== name));
+function canGoToStep(step) {
+  if (step === 1) return true;
+  if (step === 2) return Boolean(state.ocr);
+  if (step === 3) return Boolean(state.analysisResult);
+  return false;
+}
+
+function updateStepsUI() {
   document.querySelectorAll(".step").forEach((element) => {
-    const number = Number(element.dataset.step);
-    element.classList.toggle("is-active", number === step);
-    element.classList.toggle("is-complete", number < step);
+    const stepNumber = Number(element.dataset.step);
+    const isActive = stepNumber === state.currentStep;
+    const isCompleted = (stepNumber === 1 && state.ocr !== null) ||
+                        (stepNumber === 2 && state.analysisResult !== null) ||
+                        (stepNumber < state.currentStep);
+    const isClickable = canGoToStep(stepNumber);
+
+    element.classList.toggle("is-active", isActive);
+    element.classList.toggle("is-complete", !isActive && isCompleted);
+    element.classList.toggle("is-clickable", isClickable);
+    element.classList.toggle("is-disabled", !isClickable);
+
+    element.setAttribute("aria-disabled", String(!isClickable));
+    element.setAttribute("tabindex", isClickable ? "0" : "-1");
+    if (isActive) {
+      element.setAttribute("aria-current", "step");
+    } else {
+      element.removeAttribute("aria-current");
+    }
   });
+
+  const extractBtn = $("#extract-button");
+  const continueBtn = $("#continue-button");
+  const reextractBtn = $("#reextract-button");
+
+  if (state.file && state.ocr) {
+    extractBtn?.classList.add("is-hidden");
+    continueBtn?.classList.remove("is-hidden");
+    reextractBtn?.classList.remove("is-hidden");
+  } else {
+    extractBtn?.classList.remove("is-hidden");
+    continueBtn?.classList.add("is-hidden");
+    reextractBtn?.classList.add("is-hidden");
+    if (extractBtn) extractBtn.disabled = !state.file;
+  }
+
+  const toResultBtn = $("#to-result-button");
+  if (toResultBtn) {
+    toResultBtn.classList.toggle("is-hidden", !state.analysisResult);
+  }
+}
+
+function goTo(name, step) {
+  state.currentStep = step;
+  Object.entries(sections).forEach(([key, element]) => element.classList.toggle("is-hidden", key !== name));
+  updateStepsUI();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -53,16 +114,28 @@ function setFile(file) {
   const allowed = ["image/jpeg", "image/png", "image/webp"];
   if (!allowed.includes(file.type)) return showToast("Selecciona una imagen JPG, PNG o WebP.");
   if (file.size > 10 * 1024 * 1024) return showToast("La imagen supera el límite de 10 MB.");
-  if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
-  state.file = file;
-  state.previewUrl = URL.createObjectURL(file);
+
+  const isNewFile = !state.file ||
+    state.file.name !== file.name ||
+    state.file.size !== file.size ||
+    state.file.lastModified !== file.lastModified;
+
+  if (isNewFile) {
+    if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
+    state.file = file;
+    state.previewUrl = URL.createObjectURL(file);
+    state.ocr = null;
+    state.analysisResult = null;
+    confirmForm.reset();
+  }
+
   $("#image-preview").src = state.previewUrl;
   $("#confirm-preview").src = state.previewUrl;
   $("#file-name").textContent = file.name;
   $("#file-size").textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB`;
   $("#file-card").classList.remove("is-hidden");
   dropzone.classList.add("is-hidden");
-  $("#extract-button").disabled = false;
+  updateStepsUI();
 }
 
 function fillForm(document) {
@@ -211,6 +284,7 @@ async function extract() {
     body.append("file", state.file);
     const result = await api("/api/v1/ocr", { method: "POST", body });
     state.ocr = result.document;
+    state.analysisResult = null;
     fillForm(result.document);
     goTo("confirm", 2);
   } catch (error) {
@@ -230,6 +304,7 @@ async function analyze(event) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(formDocument()),
     });
+    state.analysisResult = result;
     renderResults(result);
     goTo("result", 3);
   } catch (error) {
@@ -242,15 +317,37 @@ async function analyze(event) {
 function reset() {
   state.file = null;
   state.ocr = null;
+  state.analysisResult = null;
   if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
   state.previewUrl = null;
   fileInput.value = "";
   confirmForm.reset();
   $("#file-card").classList.add("is-hidden");
   dropzone.classList.remove("is-hidden");
-  $("#extract-button").disabled = true;
   goTo("upload", 1);
 }
+
+document.querySelectorAll(".step").forEach((element) => {
+  const stepTarget = Number(element.dataset.step);
+  const handleStepNav = () => {
+    if (canGoToStep(stepTarget)) {
+      goTo(STEP_SECTIONS[stepTarget], stepTarget);
+    } else {
+      if (stepTarget === 2) {
+        showToast("Primero carga un comprobante y extrae sus datos.");
+      } else if (stepTarget === 3) {
+        showToast("Primero confirma los datos y evalúa el comprobante.");
+      }
+    }
+  };
+  element.addEventListener("click", handleStepNav);
+  element.addEventListener("keydown", (event) => {
+    if (["Enter", " "].includes(event.key)) {
+      event.preventDefault();
+      handleStepNav();
+    }
+  });
+});
 
 dropzone.addEventListener("click", () => fileInput.click());
 dropzone.addEventListener("keydown", (event) => { if (["Enter", " "].includes(event.key)) fileInput.click(); });
@@ -261,9 +358,15 @@ fileInput.addEventListener("change", () => setFile(fileInput.files[0]));
 dropzone.addEventListener("drop", (event) => setFile(event.dataTransfer.files[0]));
 $("#change-file").addEventListener("click", () => fileInput.click());
 $("#extract-button").addEventListener("click", extract);
+$("#reextract-button")?.addEventListener("click", extract);
+$("#continue-button")?.addEventListener("click", () => goTo("confirm", 2));
 $("#back-button").addEventListener("click", () => goTo("upload", 1));
+$("#to-result-button")?.addEventListener("click", () => goTo("result", 3));
+$("#back-to-confirm")?.addEventListener("click", () => goTo("confirm", 2));
 $("#new-analysis").addEventListener("click", reset);
 confirmForm.addEventListener("submit", analyze);
+
+updateStepsUI();
 
 api("/api/v1/health").then((health) => {
   const status = $("#system-status");
