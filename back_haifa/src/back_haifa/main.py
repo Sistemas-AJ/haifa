@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 from contextlib import asynccontextmanager
 
 import uvicorn
@@ -90,8 +91,9 @@ async def analyze(document: OCRDocument) -> AnalysisResponse:
 
 
 def run() -> None:
-    # Solo escucha en loopback; Nginx es el único punto de entrada en la VPS.
-    uvicorn.run("back_haifa.main:app", host="127.0.0.1", port=8000, reload=False)
+    host = os.getenv("HOST", "127.0.0.1")
+    port = int(os.getenv("PORT", "8000"))
+    uvicorn.run("back_haifa.main:app", host=host, port=port, reload=False)
 
 
 if __name__ == "__main__":

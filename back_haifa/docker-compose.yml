@@ -1,0 +1,15 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: haifa-backend
+    restart: unless-stopped
+    ports:
+      # Host binding y puerto configurables vía .env (ej. HOST=127.0.0.1 en dev, HOST=0.0.0.0 en prod)
+      - "${HOST:-127.0.0.1}:${PORT:-8000}:${PORT:-8000}"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - PORT=${PORT:-8000}
