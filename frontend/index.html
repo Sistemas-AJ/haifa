@@ -129,10 +129,19 @@
       </article>
 
       <div class="result-grid">
-        <article class="panel evidence-panel">
-          <div class="section-heading compact"><div><p class="section-number">Hallazgos</p><h2>Evidencia para decidir</h2></div></div>
-          <div id="findings-list" class="findings-list"></div>
-        </article>
+        <div class="result-column">
+          <article class="panel evidence-panel">
+            <div class="section-heading compact"><div><p class="section-number">Hallazgos</p><h2>Evidencia para decidir</h2></div></div>
+            <div id="findings-list" class="findings-list"></div>
+          </article>
+          <article class="panel breakdown-panel">
+            <div class="section-heading compact">
+              <div><p class="section-number">Trazabilidad</p><h2>Cómo se construyó el riesgo</h2></div>
+              <p id="risk-score-detail"></p>
+            </div>
+            <div class="risk-components" id="risk-components"></div>
+          </article>
+        </div>
         <aside class="panel metrics-panel">
           <div class="metrics-title"><div><p class="section-number">Contexto estadístico</p><h2>Comparación del monto</h2></div><span class="data-badge" id="metric-data-origin">—</span></div>
           <div class="amount-highlight"><small>Monto analizado en PEN</small><strong id="metric-amount">—</strong></div>
@@ -172,13 +181,6 @@
           <p class="provider-context" id="provider-context"></p>
         </aside>
       </div>
-      <article class="panel breakdown-panel">
-        <div class="section-heading compact">
-          <div><p class="section-number">Trazabilidad</p><h2>Cómo se construyó el riesgo</h2></div>
-          <p id="risk-score-detail"></p>
-        </div>
-        <div class="risk-components" id="risk-components"></div>
-      </article>
       <p class="disclaimer" id="disclaimer"></p>
       <div class="actions actions-split">
         <button type="button" class="ghost-button" id="back-to-confirm">← Modificar datos</button>
