@@ -1,5 +1,172 @@
-/* Flujo de UI: selección -> OCR editable -> evaluación -> dictamen. */
+import tippy, { delegate } from "tippy.js";
+import "tippy.js/dist/tippy.css";
+
 const $ = (selector) => document.querySelector(selector);
+
+const TOOLTIP_DEFINITIONS = {
+  mediana: {
+    tag: "Referencia central",
+    title: "Mediana histórica",
+    desc: "Punto medio de las compras históricas del proveedor: el 50% de las operaciones previas costaron menos y el otro 50% costaron más.",
+    tip: "A diferencia del promedio, no se distorsiona si hubo compras pasadas inusualmente altas o bajas.",
+  },
+  rango: {
+    tag: "Banda habitual (P25 – P75)",
+    title: "Rango central intercuartílico",
+    desc: "Zona central donde se concentra el 50% de las facturas habituales del proveedor (entre el cuartil 1 y el cuartil 3).",
+    tip: "Si el comprobante actual cae dentro de esta banda, representa un importe ordinario y recurrente para este emisor.",
+  },
+  p95: {
+    tag: "Umbral de alerta",
+    title: "Percentil 95 (P95)",
+    desc: "Límite superior que solo superó el 5% de las compras más cuantiosas del proveedor en todo su historial.",
+    tip: "Superar este valor indica un desembolso inusualmente alto que amerita justificación o cotizaciones previas.",
+  },
+  history: {
+    tag: "Base histórica",
+    title: "Operaciones utilizadas",
+    desc: "Cantidad total de comprobantes previos del proveedor registrados en la base sintética de referencia.",
+    tip: "A mayor número de transacciones previas, más confiable y sólida es la referencia estadística.",
+  },
+  quality: {
+    tag: "Confiabilidad",
+    title: "Calidad de comparación",
+    desc: "Nivel de representatividad estadística (Alta, Media, Baja o Sin base) según el volumen de operaciones históricas del proveedor.",
+    tip: "Proveedores con pocas operaciones o nuevos activan alertas de contexto limitado.",
+  },
+  amount_percentile: {
+    tag: "Posición empírica",
+    title: "Percentil del monto",
+    desc: "Ubicación exacta del comprobante respecto a todo el historial del proveedor. Por ejemplo, P98 supera al 98% de compras anteriores.",
+    tip: "Valores cercanos o superiores a P95 señalan importes situados en el extremo superior de gasto.",
+  },
+  multiple: {
+    tag: "Magnitud",
+    title: "Veces sobre la mediana",
+    desc: "Razón directa entre el monto de este comprobante y la mediana histórica (monto actual ÷ mediana).",
+    tip: "Un 2.0× indica que el comprobante duplica el importe típico (100% de sobrecosto).",
+  },
+  robust_z: {
+    tag: "Desviación robusta",
+    title: "Z-score robusto",
+    desc: "Mide cuántas desviaciones se aleja el monto usando la mediana y la MAD (Desviación Absoluta Mediana): 0.6745 × (monto - mediana) ÷ MAD.",
+    tip: "Valores mayores a +2.5 σ evidencian un desvío estadístico significativo sin sesgos por extremos pasados.",
+  },
+  isolation: {
+    tag: "Machine Learning",
+    title: "Isolation Forest",
+    desc: "Percentil de anomalía multivariada del modelo de Machine Learning evaluando simultáneamente importe, fecha, impuestos, categoría y RUC.",
+    tip: "Estar en P99+ significa que la combinación general de atributos es extremadamente inusual en el histórico.",
+  },
+  mean: {
+    tag: "Métrica técnica",
+    title: "Media histórica",
+    desc: "Promedio aritmético simple de todos los importes previos del proveedor convertidos a soles.",
+    tip: "Suele ser mayor que la mediana cuando existen pocas facturas excepcionalmente grandes.",
+  },
+  std: {
+    tag: "Métrica técnica",
+    title: "Desviación estándar",
+    desc: "Dispersión clásica de los montos históricos del proveedor alrededor de su media.",
+    tip: "Una desviación alta indica que los montos de este proveedor varían mucho de una compra a otra.",
+  },
+  zscore: {
+    tag: "Métrica técnica",
+    title: "Z-score clásico",
+    desc: "Desviación estándar clásica: (monto actual - media histórica) ÷ desviación estándar.",
+    tip: "Valores superiores a +3.0 σ son atípicos en distribuciones normales, aunque sensibles a valores extremos.",
+  },
+  logz: {
+    tag: "Métrica técnica",
+    title: "Z-score logarítmico",
+    desc: "Z-score calculado sobre la escala logarítmica de los montos para corregir el sesgo natural de las variables monetarias.",
+    tip: "Proporciona una escala más simétrica y representativa para distribuciones asimétricas de compras.",
+  },
+  cv: {
+    tag: "Métrica técnica",
+    title: "Coeficiente de variación",
+    desc: "Porcentaje que representa la desviación estándar respecto a la media (desviación ÷ media × 100).",
+    tip: "Un CV mayor al 100% refleja una variabilidad comercial muy amplia en el proveedor.",
+  },
+  p99: {
+    tag: "Métrica técnica",
+    title: "Percentil 99 (P99)",
+    desc: "Extremo superior del proveedor: solo 1 de cada 100 operaciones históricas alcanzó o superó este importe.",
+    tip: "Superar el P99 clasifica la operación como un caso altamente extraordinario.",
+  },
+  last: {
+    tag: "Contexto temporal",
+    title: "Última operación",
+    desc: "Fecha del comprobante más reciente registrado en el histórico para este proveedor.",
+    tip: "Permite corroborar la vigencia y continuidad transaccional con el emisor.",
+  },
+  isolation_score: {
+    tag: "Métrica técnica",
+    title: "Score Isolation Forest",
+    desc: "Puntaje de decisión directo generado por los árboles de aislamiento del modelo de scikit-learn.",
+    tip: "Valores más negativos indican combinaciones más aisladas y difíciles de categorizar como normales.",
+  },
+  model: {
+    tag: "Trazabilidad",
+    title: "Versión del modelo",
+    desc: "Identificador del artefacto del modelo entrenado y calibrado actualmente en producción.",
+    tip: "Garantiza reproducibilidad y correspondencia con el archivo de métricas exportado.",
+  },
+};
+
+function initTooltips() {
+  delegate(document.body, {
+    target: "[data-tooltip]",
+    allowHTML: true,
+    interactive: true,
+    appendTo: () => document.body,
+    placement: "left",
+    theme: "haifa",
+    maxWidth: 320,
+    animation: "fade",
+    delay: [60, 100],
+    popperOptions: {
+      strategy: "fixed",
+      modifiers: [
+        {
+          name: "preventOverflow",
+          options: {
+            padding: 14,
+            boundary: "viewport",
+          },
+        },
+        {
+          name: "flip",
+          options: {
+            fallbackPlacements: ["top", "bottom", "right"],
+          },
+        },
+        {
+          name: "offset",
+          options: {
+            offset: [0, 12],
+          },
+        },
+      ],
+    },
+    content(reference) {
+      const key = reference.dataset.tooltip;
+      const def = TOOLTIP_DEFINITIONS[key];
+      if (!def) return "";
+
+      return `
+        <div class="haifa-tooltip-card">
+          <span class="haifa-tooltip-tag">${def.tag}</span>
+          <h4 class="haifa-tooltip-title">${def.title}</h4>
+          <p class="haifa-tooltip-desc">${def.desc}</p>
+          <div class="haifa-tooltip-tip">
+            <strong>💡 Clave:</strong> <span>${def.tip}</span>
+          </div>
+        </div>
+      `;
+    },
+  });
+}
 
 const state = {
   file: null,
@@ -367,6 +534,7 @@ $("#new-analysis").addEventListener("click", reset);
 confirmForm.addEventListener("submit", analyze);
 
 updateStepsUI();
+initTooltips();
 
 api("/api/v1/health").then((health) => {
   const status = $("#system-status");

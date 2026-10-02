@@ -143,8 +143,125 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--y
 .metric-section h3 { margin: 0 0 6px; color: var(--yellow-dark); font-size: .73rem; letter-spacing: .11em; text-transform: uppercase; }
 .metrics-panel dl { margin: 0; }
 .metrics-panel dl div { display: flex; justify-content: space-between; gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-.metrics-panel dt { color: var(--muted); font-size: .84rem; }
+.metrics-panel dt { color: var(--muted); font-size: .84rem; display: flex; align-items: center; }
 .metrics-panel dd { margin: 0; font-weight: 800; text-align: right; }
+
+.has-tooltip {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  border-bottom: none !important;
+  text-decoration: none;
+  outline: none;
+  transition: color .15s ease;
+}
+.has-tooltip:hover, .has-tooltip:focus-visible {
+  color: var(--ink);
+}
+.info-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  font-size: 0.65rem;
+  font-weight: 750;
+  font-style: normal;
+  color: #8c8779;
+  background: #eeebe1;
+  border: 1px solid #d9d4c7;
+  transition: all .15s ease;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.has-tooltip:hover .info-icon, .has-tooltip:focus-visible .info-icon {
+  color: #6a4900;
+  background: var(--yellow);
+  border-color: var(--yellow-dark);
+  transform: scale(1.1);
+}
+
+/* Tema Tippy 'haifa' (diseño limpio y de alto contraste acorde a HAIFA) */
+.tippy-box[data-theme~='haifa'] {
+  background: #ffffff;
+  color: var(--ink);
+  border: 1px solid #ded9cb;
+  border-radius: 12px;
+  box-shadow: 0 14px 34px rgba(24, 23, 17, 0.16), 0 2px 6px rgba(24, 23, 17, 0.06);
+  font-family: inherit;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  padding: 0;
+  overflow: hidden;
+}
+.tippy-box[data-theme~='haifa'] .tippy-content {
+  padding: 0;
+}
+.tippy-box[data-theme~='haifa'] > .tippy-arrow {
+  color: #ffffff;
+}
+.tippy-box[data-theme~='haifa'] > .tippy-arrow::before {
+  border-color: transparent;
+}
+.tippy-box[data-theme~='haifa'][data-placement^='top'] > .tippy-arrow::before {
+  border-top-color: #ffffff;
+}
+.tippy-box[data-theme~='haifa'][data-placement^='bottom'] > .tippy-arrow::before {
+  border-bottom-color: #ffffff;
+}
+.tippy-box[data-theme~='haifa'][data-placement^='left'] > .tippy-arrow::before {
+  border-left-color: #ffffff;
+}
+.tippy-box[data-theme~='haifa'][data-placement^='right'] > .tippy-arrow::before {
+  border-right-color: #ffffff;
+}
+
+.haifa-tooltip-card {
+  padding: 14px 16px;
+  text-align: left;
+  max-width: 320px;
+}
+.haifa-tooltip-tag {
+  display: inline-block;
+  background: var(--yellow-soft);
+  color: var(--yellow-dark);
+  font-size: 0.65rem;
+  font-weight: 850;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(155, 106, 0, .2);
+  margin-bottom: 6px;
+}
+.haifa-tooltip-title {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+}
+.haifa-tooltip-desc {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #4b473d;
+}
+.haifa-tooltip-tip {
+  background: #f7f5ee;
+  border-radius: 7px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--yellow);
+  font-size: 0.77rem;
+  line-height: 1.45;
+  color: #555045;
+}
+.haifa-tooltip-tip strong {
+  color: #3b362b;
+}
 .technical-details { margin-top: 20px; border: 1px solid var(--line); border-radius: 10px; }
 .technical-details summary { padding: 14px 16px; color: var(--ink); font-size: .82rem; font-weight: 800; cursor: pointer; }
 .technical-details[open] summary { border-bottom: 1px solid var(--line); }
