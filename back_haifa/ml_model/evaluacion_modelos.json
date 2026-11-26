@@ -1,0 +1,95 @@
+{
+  "seed": 2026,
+  "validacion_cruzada": {
+    "pliegues": 5,
+    "modelos": {
+      "isolation_forest": {
+        "roc_auc": {
+          "media": 0.6653,
+          "desv_est": 0.0199
+        },
+        "average_precision": {
+          "media": 0.0939,
+          "desv_est": 0.0123
+        },
+        "f1": {
+          "media": 0.1878,
+          "desv_est": 0.0072
+        }
+      },
+      "xgboost": {
+        "roc_auc": {
+          "media": 0.9991,
+          "desv_est": 0.0011
+        },
+        "average_precision": {
+          "media": 0.9977,
+          "desv_est": 0.0021
+        },
+        "f1": {
+          "media": 0.9892,
+          "desv_est": 0.0043
+        }
+      },
+      "xgboost_variables_brutas": {
+        "roc_auc": {
+          "media": 0.8353,
+          "desv_est": 0.0105
+        },
+        "average_precision": {
+          "media": 0.6195,
+          "desv_est": 0.0272
+        },
+        "f1": {
+          "media": 0.6651,
+          "desv_est": 0.0276
+        }
+      }
+    }
+  },
+  "tipo_de_fraude_fuera": {
+    "monto_atipico": {
+      "casos_en_prueba": 81,
+      "recall_xgboost_sin_haberlo_visto": 0.0,
+      "recall_isolation_forest": 0.9753,
+      "recall_controles_deterministas": 0.0,
+      "falsas_alertas_xgboost": 0.0001
+    },
+    "igv_inconsistente": {
+      "casos_en_prueba": 61,
+      "recall_xgboost_sin_haberlo_visto": 0.9016,
+      "recall_isolation_forest": 0.9836,
+      "recall_controles_deterministas": 1.0,
+      "falsas_alertas_xgboost": 0.0001
+    },
+    "total_mal_calculado": {
+      "casos_en_prueba": 59,
+      "recall_xgboost_sin_haberlo_visto": 0.0,
+      "recall_isolation_forest": 0.4068,
+      "recall_controles_deterministas": 0.9492,
+      "falsas_alertas_xgboost": 0.00073
+    },
+    "fecha_futura": {
+      "casos_en_prueba": 58,
+      "recall_xgboost_sin_haberlo_visto": 0.0,
+      "recall_isolation_forest": 0.1897,
+      "recall_controles_deterministas": 1.0,
+      "falsas_alertas_xgboost": 0.00031
+    },
+    "proveedor_desconocido": {
+      "casos_en_prueba": 69,
+      "recall_xgboost_sin_haberlo_visto": 0.0,
+      "recall_isolation_forest": 0.0435,
+      "recall_controles_deterministas": 1.0,
+      "falsas_alertas_xgboost": 0.0001
+    },
+    "duplicado": {
+      "casos_en_prueba": 72,
+      "recall_xgboost_sin_haberlo_visto": 0.0417,
+      "recall_isolation_forest": 0.3611,
+      "recall_controles_deterministas": 1.0,
+      "falsas_alertas_xgboost": 0.0001
+    }
+  },
+  "scope": "Datos sintéticos; no equivalen a validación con comprobantes reales."
+}
