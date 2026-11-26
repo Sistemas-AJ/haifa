@@ -37,7 +37,10 @@ y necesidad de revisión. Usa exclusivamente los datos confirmados y los hallazg
 herramienta. No confundas un monto total con una tasa porcentual: tax_rate es la única tasa de IGV
 confirmada. No agregues observaciones tributarias que no aparezcan en los hallazgos. Responde luego
 en JSON con executive_summary, recommendation y report_markdown. El reporte debe ser conciso,
-profesional, en español, y separar conclusión, evidencia y próximos pasos."""
+profesional, en español, y separar conclusión, evidencia y próximos pasos.
+Si existe el hallazgo ML_SUPERVISED, puedes citar su probabilidad y las variables determinantes tal
+como aparecen en la evidencia; no inventes otras variables ni cifras, y recuerda que la probabilidad
+es un indicio de revisión y no una prueba de fraude."""
 
 
 @dataclass
@@ -136,7 +139,7 @@ def _tool_schema() -> dict[str, Any]:
         "type": "function",
         "function": {
             "name": "evaluar_estadistica",
-            "description": "Evalúa el comprobante confirmado con Isolation Forest, Z-score y reglas contables.",
+            "description": "Evalúa el comprobante confirmado con XGBoost (explicado con SHAP), Isolation Forest, Z-score y reglas contables.",
             "parameters": {
                 "type": "object",
                 "properties": {"confirmed": {"type": "boolean", "description": "Datos confirmados por la persona usuaria."}},

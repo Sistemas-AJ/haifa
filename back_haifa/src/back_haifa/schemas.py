@@ -117,12 +117,24 @@ class RiskContribution(BaseModel):
     explanation: str
 
 
+class ShapDriver(BaseModel):
+    """Variable que empujó la probabilidad de fraude hacia arriba (TreeSHAP, log-odds)."""
+
+    feature: str
+    label: str
+    value: float | str | None = None
+    contribution: float
+
+
 class StatisticalEvaluation(BaseModel):
     risk_score: int = Field(ge=0, le=100)
     raw_risk_score: int = Field(default=0, ge=0)
     risk_level: RiskLevel
     anomaly_percentile: float = Field(ge=0, le=100)
     isolation_score: float
+    fraud_probability: float | None = Field(default=None, ge=0, le=1)
+    fraud_threshold: float | None = Field(default=None, ge=0, le=1)
+    shap_drivers: list[ShapDriver] = Field(default_factory=list)
     z_score_supplier: float | None = None
     provider_known: bool
     historical_transactions: int = 0

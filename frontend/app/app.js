@@ -52,6 +52,12 @@ const TOOLTIP_DEFINITIONS = {
     desc: "Mide cuántas desviaciones se aleja el monto usando la mediana y la MAD (Desviación Absoluta Mediana): 0.6745 × (monto - mediana) ÷ MAD.",
     tip: "Valores mayores a +2.5 σ evidencian un desvío estadístico significativo sin sesgos por extremos pasados.",
   },
+  xgboost: {
+    tag: "Machine Learning supervisado",
+    title: "Probabilidad XGBoost",
+    desc: "Probabilidad de que el comprobante se parezca a operaciones irregulares etiquetadas, estimada por un conjunto de árboles de decisión (XGBoost) que evalúa montos, impuestos, fechas y duplicidad a la vez.",
+    tip: "Si supera el umbral del modelo se suma riesgo y se listan las variables que más pesaron (valores SHAP). Es un indicio para revisar, no una prueba de fraude.",
+  },
   isolation: {
     tag: "Machine Learning",
     title: "Isolation Forest",
@@ -373,6 +379,9 @@ function renderResults(result) {
     : `${Number(statistics.amount_vs_median).toLocaleString("es-PE", { maximumFractionDigits: 1 })}×`;
   $("#metric-robust-z").textContent = formatZScore(statistics.robust_z_score);
   $("#metric-percentile").textContent = formatPercentile(statistics.anomaly_percentile);
+  $("#metric-xgboost").textContent = statistics.fraud_probability == null
+    ? "—"
+    : `${(statistics.fraud_probability * 100).toLocaleString("es-PE", { maximumFractionDigits: 1 })} %`;
   $("#metric-mean").textContent = formatMoney(statistics.expected_mean);
   $("#metric-std").textContent = formatMoney(statistics.expected_std);
   $("#metric-zscore").textContent = formatZScore(statistics.z_score_supplier);

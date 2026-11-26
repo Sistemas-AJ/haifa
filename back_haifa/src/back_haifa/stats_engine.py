@@ -1,4 +1,4 @@
-"""Motor híbrido: Isolation Forest, Z-score y reglas contables explicables."""
+"""Motor híbrido: XGBoost + SHAP, Isolation Forest, Z-score y reglas contables."""
 
 from __future__ import annotations
 
@@ -10,10 +10,41 @@ from functools import lru_cache
 from typing import Any
 
 import joblib
+import numpy as np
+import pandas as pd
 
 from .config import Settings, get_settings
-from .model_features import document_to_features
-from .schemas import Finding, OCRDocument, RiskContribution, RiskLevel, StatisticalEvaluation
+from .model_features import document_to_features, to_xgb_frame, tree_shap
+from .schemas import (
+    Finding,
+    OCRDocument,
+    RiskContribution,
+    RiskLevel,
+    ShapDriver,
+    StatisticalEvaluation,
+)
+
+# Probabilidad desde la cual el clasificador supervisado se considera de alto riesgo.
+SUPERVISED_RED_PROBABILITY = 0.90
+SHAP_DRIVERS_SHOWN = 3
+FEATURE_LABELS = {
+    "descuadre_ratio": "Descuadre entre total, subtotal e IGV",
+    "desvio_tasa_igv": "Desvío entre IGV calculado y tasa declarada",
+    "duplicado_previo": "Comprobante ya registrado",
+    "dias_futuro": "Días de fecha futura",
+    "proveedor_desconocido": "Proveedor fuera del histórico",
+    "z_monto_proveedor": "Z-score del monto frente al proveedor",
+    "ratio_mediana_proveedor": "Veces sobre la mediana del proveedor",
+    "log_monto_pen": "Magnitud del monto",
+    "ratio_igv": "Proporción de IGV sobre el subtotal",
+    "retencion_ratio": "Proporción de retención",
+    "categoria": "Categoría del gasto",
+    "tipo_comprobante": "Tipo de comprobante",
+    "moneda": "Moneda",
+    "dia_semana": "Día de la semana",
+    "mes_seno": "Estacionalidad mensual",
+    "mes_coseno": "Estacionalidad mensual",
+}
 
 
 def valid_peruvian_ruc(ruc: str) -> bool:
@@ -47,6 +78,32 @@ def _finding(
     return Finding(code=code, severity=severity, title=title, detail=detail, evidence=evidence)
 
 
+def _supervised_signal(
+    bundle: dict[str, Any], features: pd.DataFrame
+) -> tuple[float, list[ShapDriver]]:
+    """Probabilidad de XGBoost y las variables que más la elevan (TreeSHAP exacto)."""
+
+    model = bundle["xgb_model"]
+    frame = to_xgb_frame(features, bundle["xgb_categories"])
+    probability = float(model.predict_proba(frame)[0, 1])
+    contributions = tree_shap(model, frame).iloc[0].drop("sesgo")
+    top = contributions[contributions > 0].sort_values(ascending=False).head(SHAP_DRIVERS_SHOWN)
+    drivers = []
+    for name, contribution in top.items():
+        value = frame.iloc[0][name]
+        if isinstance(value, (int, float, np.floating, np.integer)):
+            shown: float | str | None = None if pd.isna(value) else round(float(value), 4)
+        else:
+            shown = None if pd.isna(value) else str(value)
+        drivers.append(ShapDriver(
+            feature=name,
+            label=FEATURE_LABELS.get(name, name),
+            value=shown,
+            contribution=round(float(contribution), 3),
+        ))
+    return probability, drivers
+
+
 def _risk_level(score: int, findings: list[Finding]) -> RiskLevel:
     if score >= 60 or any(item.severity == RiskLevel.ROJO for item in findings):
         return RiskLevel.ROJO
@@ -67,10 +124,15 @@ def evaluate_statistics(
         document,
         settings.default_usd_pen_rate,
         history["providers"],
+        seen_keys=bundle["document_keys"],
     )
     isolation_score = float(-bundle["pipeline"].decision_function(features)[0])
     reference = bundle["score_reference"]
     anomaly_percentile = 100 * bisect_right(reference, isolation_score) / max(len(reference), 1)
+    fraud_probability, shap_drivers = _supervised_signal(bundle, features)
+    fraud_threshold = float(bundle["xgb_threshold"])
+    if fraud_probability < fraud_threshold:
+        shap_drivers = []  # sin alerta no hay nada que explicar
     exchange_rate = document.exchange_rate or settings.default_usd_pen_rate
     amount_pen = document.total * (exchange_rate if document.currency.value == "USD" else 1)
     z_score = None
@@ -108,6 +170,27 @@ def evaluate_statistics(
             label=label,
             points=value,
             explanation=explanation,
+        ))
+
+    if fraud_probability >= fraud_threshold:
+        drivers_text = "; ".join(
+            f"{driver.label} ({driver.contribution:+.2f})" for driver in shap_drivers
+        ) or "sin variable dominante"
+        high = fraud_probability >= max(fraud_threshold, SUPERVISED_RED_PROBABILITY)
+        add_risk(
+            "ML_SUPERVISED",
+            "Clasificador supervisado (XGBoost)",
+            40 if high else 28,
+            f"Probabilidad {fraud_probability:.0%}. Variables determinantes: {drivers_text}.",
+        )
+        findings.append(_finding(
+            "ML_SUPERVISED",
+            RiskLevel.ROJO if high else RiskLevel.AMARILLO,
+            "Patrón compatible con operaciones irregulares",
+            "El clasificador, entrenado con casos etiquetados, asigna una probabilidad alta de "
+            "irregularidad. Es un indicio para revisión humana, no una prueba de fraude.",
+            f"Probabilidad: {fraud_probability:.1%} (umbral {fraud_threshold:.1%}). "
+            f"Variables determinantes: {drivers_text}.",
         ))
 
     if anomaly_percentile >= 99.5:
@@ -304,6 +387,9 @@ def evaluate_statistics(
         risk_level=level,
         anomaly_percentile=round(anomaly_percentile, 2),
         isolation_score=round(isolation_score, 6),
+        fraud_probability=round(fraud_probability, 5),
+        fraud_threshold=round(fraud_threshold, 5),
+        shap_drivers=shap_drivers,
         z_score_supplier=round(z_score, 3) if z_score is not None else None,
         provider_known=provider_known,
         historical_transactions=int(provider_stats["count"]) if provider_stats else 0,
