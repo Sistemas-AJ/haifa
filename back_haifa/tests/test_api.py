@@ -27,7 +27,7 @@ async def test_metrics_are_served_but_frontend_is_not() -> None:
         metrics = await client.get("/api/v1/model/metrics")
         home = await client.get("/")
     assert metrics.status_code == 200
-    assert "hybrid_review" in metrics.json()
+    assert "hibrido_controles_xgboost" in metrics.json()["models"]
     assert home.status_code == 404
 
 
@@ -40,7 +40,7 @@ async def test_analysis_works_without_llm_key(normal_document: OCRDocument) -> N
     assert payload["risk_level"] in {"Verde", "Amarillo", "Rojo"}
     assert 0 <= payload["risk_score"] <= 100
     assert payload["llm_used"] is False
-    assert payload["statistics"]["model_version"] == "haifa-iforest-1.0"
+    assert payload["statistics"]["model_version"] == "haifa-hybrid-2.0"
     assert payload["statistics"]["data_origin"] == "synthetic"
     assert payload["statistics"]["expected_median"] is not None
     assert payload["statistics"]["amount_percentile_supplier"] is not None

@@ -11,6 +11,9 @@ from .schemas import OCRDocument
 
 
 REFERENCE_DATE = pd.Timestamp("2023-01-01")
+# Fecha de corte del histórico sintético: "hoy" para el entrenamiento. En inferencia
+# se usa la fecha real del análisis.
+DATASET_CUTOFF = pd.Timestamp("2026-10-01")
 FEATURE_COLUMNS = [
     "ruc_proveedor",
     "categoria",
@@ -31,12 +34,43 @@ FEATURE_COLUMNS = [
 CATEGORICAL_FEATURES = ["ruc_proveedor", "categoria", "tipo_comprobante", "moneda"]
 NUMERIC_FEATURES = [column for column in FEATURE_COLUMNS if column not in CATEGORICAL_FEATURES]
 
+# Señales de dominio que replican las comprobaciones de un auditor. Las consume el
+# clasificador supervisado; el Isolation Forest conserva su conjunto original.
+CONTROL_FEATURES = ["desvio_tasa_igv", "duplicado_previo", "dias_futuro"]
+ALL_COLUMNS = FEATURE_COLUMNS + CONTROL_FEATURES
+
+# Conjunto del clasificador XGBoost: sin RUC (alta cardinalidad; su información ya
+# está en z_monto_proveedor) ni índice temporal absoluto (evita aprender el calendario).
+XGB_CATEGORICAL = ["categoria", "tipo_comprobante", "moneda"]
+XGB_NUMERIC = [
+    column
+    for column in NUMERIC_FEATURES + CONTROL_FEATURES
+    if column != "dias_desde_inicio"
+]
+XGB_COLUMNS = XGB_CATEGORICAL + XGB_NUMERIC
+# Variables que ya contienen el resultado de un control contable. Se excluyen en el
+# experimento de ablación para medir qué aprende el modelo por sí solo.
+CONTROL_LIKE = ["descuadre_ratio", "proveedor_desconocido", *CONTROL_FEATURES]
+
+
+def document_key(ruc: pd.Series, number: pd.Series) -> pd.Series:
+    """Clave RUC|serie-número usada para detectar comprobantes repetidos."""
+
+    return ruc.astype(str) + "|" + number.astype(str).str.upper().str.replace(" ", "", regex=False)
+
 
 def dataframe_to_features(
     frame: pd.DataFrame,
     provider_statistics: dict[str, dict[str, float]] | None = None,
+    seen_keys: set[str] | None = None,
+    as_of: pd.Timestamp | None = None,
 ) -> pd.DataFrame:
-    """Convierte el esquema CSV al conjunto estático consumido por el modelo."""
+    """Convierte el esquema CSV al conjunto estático consumido por los modelos.
+
+    ``seen_keys`` son los comprobantes ya conocidos (inferencia); si es ``None`` se
+    marcan las repeticiones posteriores dentro del propio dataset (entrenamiento).
+    ``as_of`` es la fecha de análisis contra la que se mide una fecha futura.
+    """
 
     dates = pd.to_datetime(frame["fecha_emision"], errors="coerce").fillna(REFERENCE_DATE)
     total = pd.to_numeric(frame["monto_total"], errors="coerce").fillna(0).clip(lower=0)
@@ -79,13 +113,23 @@ def dataframe_to_features(
     result["ratio_igv"] = (igv / subtotal.replace(0, np.nan)).fillna(0)
     result["descuadre_ratio"] = ((total - subtotal - igv).abs() / denominator).fillna(0)
     result["retencion_ratio"] = (retention / denominator).fillna(0)
-    return result[FEATURE_COLUMNS]
+
+    declared_rate = pd.to_numeric(frame["tasa_igv"], errors="coerce").fillna(0)
+    observed_rate = (igv / subtotal.replace(0, np.nan) * 100).fillna(0)
+    result["desvio_tasa_igv"] = (observed_rate - declared_rate).abs().clip(upper=100)
+    keys = document_key(frame["ruc_proveedor"], frame["numero_comprobante"])
+    repeated = keys.duplicated(keep="first") if seen_keys is None else keys.isin(seen_keys)
+    result["duplicado_previo"] = repeated.astype(float)
+    cutoff = DATASET_CUTOFF if as_of is None else as_of
+    result["dias_futuro"] = (dates - cutoff).dt.days.clip(lower=0).astype(float)
+    return result[ALL_COLUMNS]
 
 
 def document_to_features(
     document: OCRDocument,
     usd_pen_rate: float,
     provider_statistics: dict[str, dict[str, float]] | None = None,
+    seen_keys: set[str] | None = None,
 ) -> pd.DataFrame:
     exchange_rate = document.exchange_rate or usd_pen_rate
     total_pen = document.total * (exchange_rate if document.currency.value == "USD" else 1)
@@ -103,7 +147,45 @@ def document_to_features(
                 "retencion_renta": document.retention_amount,
                 "monto_total": document.total,
                 "monto_total_pen": total_pen,
+                "tasa_igv": document.tax_rate,
+                "numero_comprobante": document.document_number,
             }
         ]
     )
-    return dataframe_to_features(raw, provider_statistics)
+    return dataframe_to_features(
+        raw,
+        provider_statistics,
+        seen_keys=seen_keys if seen_keys is not None else set(),
+        as_of=pd.Timestamp(date.today()),
+    )
+
+
+def to_xgb_frame(
+    features: pd.DataFrame,
+    categories: dict[str, list[str]],
+) -> pd.DataFrame:
+    """Selecciona las columnas de XGBoost y fija sus categorías (las nuevas pasan a NaN)."""
+
+    frame = features[XGB_COLUMNS].copy()
+    for column in XGB_CATEGORICAL:
+        frame[column] = pd.Categorical(frame[column], categories=categories[column])
+    return frame
+
+
+def tree_shap(model, xgb_frame: pd.DataFrame) -> pd.DataFrame:
+    """Contribuciones TreeSHAP exactas (en log-odds) por variable y observación.
+
+    Usa el cálculo nativo de XGBoost, sin dependencias adicionales. La suma de las
+    columnas más ``sesgo`` es el logit de la probabilidad predicha.
+    """
+
+    import xgboost
+
+    booster = model.get_booster()
+    matrix = xgboost.DMatrix(xgb_frame, enable_categorical=True)
+    contributions = booster.predict(
+        matrix, pred_contribs=True, iteration_range=(0, int(model.best_iteration) + 1)
+    )
+    return pd.DataFrame(
+        contributions, index=xgb_frame.index, columns=[*xgb_frame.columns, "sesgo"]
+    )

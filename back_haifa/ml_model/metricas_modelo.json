@@ -1,32 +1,307 @@
 {
-  "model": "IsolationForest",
-  "model_version": "haifa-iforest-1.0",
-  "trained_at": "2026-10-01T21:47:30.257120+00:00",
+  "model": "HAIFA híbrido: reglas + Isolation Forest + XGBoost",
+  "model_version": "haifa-hybrid-2.0",
+  "trained_at": "2026-11-26T04:45:39.531802+00:00",
   "seed": 2026,
-  "training_rows": 36000,
-  "test_rows": 12500,
-  "threshold": -0.03700766703088538,
-  "precision": 0.11882,
-  "recall": 0.562,
-  "f1": 0.19616,
-  "roc_auc": 0.68005,
-  "average_precision": 0.09593,
-  "confusion_matrix": {
-    "true_negative": 9916,
-    "false_positive": 2084,
-    "false_negative": 219,
-    "true_positive": 281
-  },
-  "hybrid_review": {
-    "precision": 0.67024,
-    "recall": 1.0,
-    "f1": 0.80257,
-    "confusion_matrix": {
-      "true_negative": 11754,
-      "false_positive": 246,
-      "false_negative": 0,
-      "true_positive": 500
+  "protocolo": {
+    "particion": "60 % entrenamiento / 20 % validación / 20 % prueba, estratificada",
+    "umbral": "maximiza F1 en validación; la prueba se evalúa una sola vez",
+    "estadisticas_historicas": "solo compras legítimas de entrenamiento",
+    "filas": {
+      "entrenamiento": 30000,
+      "validacion": 10000,
+      "prueba": 10000
+    },
+    "fraudes_en_prueba": 400,
+    "tasa_fraude": 0.04,
+    "fraudes_por_tipo": {
+      "igv_inconsistente": 334,
+      "monto_atipico": 334,
+      "fecha_futura": 333,
+      "duplicado": 333,
+      "proveedor_desconocido": 333,
+      "total_mal_calculado": 333
     }
   },
+  "models": {
+    "reglas": {
+      "nombre": "Reglas contables (incluye Z-score)",
+      "precision": 0.72131,
+      "recall": 0.99,
+      "f1": 0.83456,
+      "false_alert_rate": 0.01594,
+      "alerts_per_1000": 54.9,
+      "confusion_matrix": {
+        "true_negative": 9447,
+        "false_positive": 153,
+        "false_negative": 4,
+        "true_positive": 396
+      },
+      "f1_ic95": [
+        0.8105,
+        0.8615
+      ],
+      "recall_por_tipo": {
+        "monto_atipico": 0.9877,
+        "igv_inconsistente": 1.0,
+        "total_mal_calculado": 0.9492,
+        "fecha_futura": 1.0,
+        "proveedor_desconocido": 1.0,
+        "duplicado": 1.0
+      }
+    },
+    "controles_deterministas": {
+      "nombre": "Controles deterministas (sin Z-score)",
+      "precision": 1.0,
+      "recall": 0.79,
+      "f1": 0.88268,
+      "false_alert_rate": 0.0,
+      "alerts_per_1000": 31.6,
+      "confusion_matrix": {
+        "true_negative": 9600,
+        "false_positive": 0,
+        "false_negative": 84,
+        "true_positive": 316
+      },
+      "f1_ic95": [
+        0.8553,
+        0.9086
+      ],
+      "recall_por_tipo": {
+        "monto_atipico": 0.0,
+        "igv_inconsistente": 1.0,
+        "total_mal_calculado": 0.9492,
+        "fecha_futura": 1.0,
+        "proveedor_desconocido": 1.0,
+        "duplicado": 1.0
+      }
+    },
+    "isolation_forest": {
+      "nombre": "Isolation Forest",
+      "precision": 0.1068,
+      "recall": 0.585,
+      "f1": 0.18063,
+      "false_alert_rate": 0.20385,
+      "alerts_per_1000": 219.1,
+      "confusion_matrix": {
+        "true_negative": 7643,
+        "false_positive": 1957,
+        "false_negative": 166,
+        "true_positive": 234
+      },
+      "roc_auc": 0.67488,
+      "average_precision": 0.09915,
+      "f1_ic95": [
+        0.1625,
+        0.202
+      ],
+      "average_precision_ic95": [
+        0.0816,
+        0.1228
+      ],
+      "recall_por_tipo": {
+        "monto_atipico": 0.9753,
+        "igv_inconsistente": 0.9836,
+        "total_mal_calculado": 0.8983,
+        "fecha_futura": 0.2241,
+        "proveedor_desconocido": 0.0435,
+        "duplicado": 0.3611
+      },
+      "umbral": -0.043726
+    },
+    "xgboost": {
+      "nombre": "XGBoost (todas las variables)",
+      "precision": 0.99746,
+      "recall": 0.9825,
+      "f1": 0.98992,
+      "false_alert_rate": 0.0001,
+      "alerts_per_1000": 39.4,
+      "confusion_matrix": {
+        "true_negative": 9599,
+        "false_positive": 1,
+        "false_negative": 7,
+        "true_positive": 393
+      },
+      "roc_auc": 0.99997,
+      "average_precision": 0.9993,
+      "f1_ic95": [
+        0.9825,
+        0.9962
+      ],
+      "average_precision_ic95": [
+        0.9982,
+        0.9999
+      ],
+      "recall_por_tipo": {
+        "monto_atipico": 0.9383,
+        "igv_inconsistente": 0.9672,
+        "total_mal_calculado": 1.0,
+        "fecha_futura": 1.0,
+        "proveedor_desconocido": 1.0,
+        "duplicado": 1.0
+      },
+      "umbral": 0.74573,
+      "arboles": 178,
+      "brier": 0.0007
+    },
+    "xgboost_variables_brutas": {
+      "nombre": "XGBoost (sin variables de control contable)",
+      "precision": 0.89535,
+      "recall": 0.5775,
+      "f1": 0.70213,
+      "false_alert_rate": 0.00281,
+      "alerts_per_1000": 25.8,
+      "confusion_matrix": {
+        "true_negative": 9573,
+        "false_positive": 27,
+        "false_negative": 169,
+        "true_positive": 231
+      },
+      "roc_auc": 0.84695,
+      "average_precision": 0.66595,
+      "f1_ic95": [
+        0.662,
+        0.7422
+      ],
+      "average_precision_ic95": [
+        0.6206,
+        0.7113
+      ],
+      "recall_por_tipo": {
+        "monto_atipico": 1.0,
+        "igv_inconsistente": 0.9836,
+        "total_mal_calculado": 0.0847,
+        "fecha_futura": 0.0172,
+        "proveedor_desconocido": 0.8986,
+        "duplicado": 0.3056
+      },
+      "umbral": 0.206637,
+      "variables_excluidas": [
+        "descuadre_ratio",
+        "proveedor_desconocido",
+        "desvio_tasa_igv",
+        "duplicado_previo",
+        "dias_futuro"
+      ]
+    },
+    "hibrido_reglas_isolation": {
+      "nombre": "Reglas + Isolation Forest (P99.5)",
+      "precision": 0.66722,
+      "recall": 0.9975,
+      "f1": 0.7996,
+      "false_alert_rate": 0.02073,
+      "alerts_per_1000": 59.8,
+      "confusion_matrix": {
+        "true_negative": 9401,
+        "false_positive": 199,
+        "false_negative": 1,
+        "true_positive": 399
+      },
+      "f1_ic95": [
+        0.775,
+        0.8268
+      ],
+      "recall_por_tipo": {
+        "monto_atipico": 0.9877,
+        "igv_inconsistente": 1.0,
+        "total_mal_calculado": 1.0,
+        "fecha_futura": 1.0,
+        "proveedor_desconocido": 1.0,
+        "duplicado": 1.0
+      }
+    },
+    "hibrido_controles_xgboost": {
+      "nombre": "Controles deterministas + XGBoost (propuesto)",
+      "precision": 0.99747,
+      "recall": 0.9875,
+      "f1": 0.99246,
+      "false_alert_rate": 0.0001,
+      "alerts_per_1000": 39.6,
+      "confusion_matrix": {
+        "true_negative": 9599,
+        "false_positive": 1,
+        "false_negative": 5,
+        "true_positive": 395
+      },
+      "f1_ic95": [
+        0.986,
+        0.9975
+      ],
+      "recall_por_tipo": {
+        "monto_atipico": 0.9383,
+        "igv_inconsistente": 1.0,
+        "total_mal_calculado": 1.0,
+        "fecha_futura": 1.0,
+        "proveedor_desconocido": 1.0,
+        "duplicado": 1.0
+      }
+    }
+  },
+  "shap_global": [
+    {
+      "variable": "descuadre_ratio",
+      "media_abs_shap": 1.16088
+    },
+    {
+      "variable": "proveedor_desconocido",
+      "media_abs_shap": 0.76649
+    },
+    {
+      "variable": "dias_futuro",
+      "media_abs_shap": 0.73872
+    },
+    {
+      "variable": "duplicado_previo",
+      "media_abs_shap": 0.70397
+    },
+    {
+      "variable": "ratio_mediana_proveedor",
+      "media_abs_shap": 0.51536
+    },
+    {
+      "variable": "z_monto_proveedor",
+      "media_abs_shap": 0.49466
+    },
+    {
+      "variable": "log_monto_pen",
+      "media_abs_shap": 0.32337
+    },
+    {
+      "variable": "desvio_tasa_igv",
+      "media_abs_shap": 0.22681
+    },
+    {
+      "variable": "ratio_igv",
+      "media_abs_shap": 0.05295
+    },
+    {
+      "variable": "categoria",
+      "media_abs_shap": 0.02902
+    },
+    {
+      "variable": "moneda",
+      "media_abs_shap": 0.01214
+    },
+    {
+      "variable": "mes_coseno",
+      "media_abs_shap": 0.00761
+    },
+    {
+      "variable": "dia_semana",
+      "media_abs_shap": 0.00601
+    },
+    {
+      "variable": "mes_seno",
+      "media_abs_shap": 0.00144
+    },
+    {
+      "variable": "tipo_comprobante",
+      "media_abs_shap": 0.0
+    },
+    {
+      "variable": "retencion_ratio",
+      "media_abs_shap": 0.0
+    }
+  ],
   "scope": "Métricas sobre datos sintéticos; no equivalen a validación con comprobantes reales."
 }
