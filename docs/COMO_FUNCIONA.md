@@ -15,7 +15,7 @@ Confirmación y corrección humana
           │
           ├──────────────────────────────┐
           ▼                              ▼
-Isolation Forest, percentil       Reglas contables
+XGBoost + SHAP, Isolation Forest   Reglas contables
 y Z-score por proveedor           y documentales
           │                              │
           └──────────────┬───────────────┘
@@ -77,7 +77,17 @@ Z logarítmico = (log(1 + monto actual) - media log) / desviación log
 
 También se calcula la posición empírica exacta del monto entre las operaciones del proveedor y cuántas veces representa su mediana. El Z robusto reduce la influencia de importes históricos extremos y el Z logarítmico hace más interpretable una distribución monetaria sesgada. Ninguna de estas métricas demuestra fraude; señalan una desviación que necesita sustento.
 
-### 2.2 Isolation Forest
+### 2.2 XGBoost con explicación SHAP
+
+`XGBClassifier` es un conjunto de árboles de decisión entrenado con las 50 000 compras etiquetadas (fraude / no fraude). A diferencia del Isolation Forest, aprende **qué combinación de señales distingue una operación irregular** y devuelve una probabilidad.
+
+Sus variables son el contexto (categoría, tipo de comprobante, moneda, día y mes), el monto (logaritmo, Z-score y múltiplo sobre la mediana del proveedor), los impuestos (proporción de IGV, retención y descuadre aritmético) y tres señales de control: desvío entre el IGV calculado y la tasa declarada, comprobante ya registrado y días en el futuro.
+
+Cuando la probabilidad supera el umbral calibrado en validación, el motor suma riesgo (28 puntos; 40 si la probabilidad es de 90 % o más) y muestra **las tres variables que más la elevaron**. Esas contribuciones son valores TreeSHAP exactos, calculados por XGBoost, y suman matemáticamente el logit de la probabilidad.
+
+Sobre datos sintéticos, XGBoost alcanza F1 0,99 con 0,01 % de falsas alertas, frente a 0,18 y 20 % del Isolation Forest. Esa cifra mide la separación de fraudes inyectados, no el desempeño en comprobantes reales. No generaliza a tipos de fraude que no vio, por lo que no sustituye a las otras capas. Detalle completo en [`MODELO_ML.md`](MODELO_ML.md).
+
+### 2.3 Isolation Forest
 
 El modelo `IsolationForest` aprende cómo son las operaciones sintéticas consideradas legítimas. No aprende una lista cerrada de fraudes: intenta aislar combinaciones poco frecuentes.
 
@@ -99,7 +109,7 @@ Sus variables son:
 
 El resultado del modelo se transforma en un percentil de anomalía. Por ejemplo, estar en el percentil 99,5 significa que la operación está en la cola más inusual frente a la referencia aprendida.
 
-### 2.3 Reglas contables y documentales
+### 2.4 Reglas contables y documentales
 
 El motor también ejecuta controles independientes del Machine Learning:
 
@@ -131,6 +141,7 @@ El resultado contiene el puntaje, hallazgos, evidencia, métricas estadísticas 
 
 - la referencia del proveedor: mediana, P25–P75, P95, P99 y cantidad de operaciones;
 - la desviación observada: percentil empírico, múltiplo sobre la mediana, Z robusto, Z clásico y Z logarítmico;
+- el clasificador supervisado: probabilidad de XGBoost y variables determinantes;
 - la anomalía multivariada: percentil y score de Isolation Forest;
 - la trazabilidad del riesgo: cada regla aplicada, su explicación y los puntos que suma.
 
@@ -155,7 +166,7 @@ El flujo esperado es:
 4. Se verifica que S/ 180 represente el 18 % del subtotal.
 5. Se revisan RUC, fecha, moneda y número del comprobante.
 6. Si el RUC aparece en el histórico, el monto se compara contra ese proveedor.
-7. Isolation Forest evalúa la combinación completa frente a las compras históricas de referencia.
+7. XGBoost estima la probabilidad de irregularidad e Isolation Forest evalúa la combinación completa frente a las compras históricas de referencia.
 8. El motor genera el nivel de riesgo.
 9. El LLM redacta el informe sin modificar el puntaje.
 
@@ -169,7 +180,7 @@ En ese caso:
 
 - se genera una advertencia de proveedor fuera del histórico;
 - no se calcula un Z-score individual confiable;
-- el Isolation Forest utiliza los patrones generales de monto, categoría, moneda, fecha e impuestos;
+- XGBoost e Isolation Forest utilizan los patrones generales de monto, categoría, moneda, fecha e impuestos (la variable de proveedor desconocido queda activa);
 - el sistema puede producir como mínimo un resultado Amarillo;
 - un patrón extremadamente inusual puede producir Rojo.
 
@@ -200,7 +211,8 @@ El campo `concept` se utiliza como contexto narrativo, pero aún no existe extra
 |---|---|---|
 | OCR multimodal | Lee los campos visibles | No determina el riesgo definitivo |
 | Usuario | Confirma o corrige la lectura | No modifica el modelo entrenado |
-| Isolation Forest | Detecta patrones estadísticamente inusuales | No demuestra fraude |
+| XGBoost + SHAP | Estima la probabilidad de irregularidad y explica sus causas | No generaliza a fraudes que no vio; no demuestra fraude |
+| Isolation Forest | Detecta patrones estadísticamente inusuales sin etiquetas | Genera muchas falsas alertas por sí solo; no demuestra fraude |
 | Métricas por proveedor | Comparan monto, dispersión, percentil y rango habitual | No funcionan individualmente para un proveedor nuevo |
 | Reglas | Revisa cálculos, tasas, fechas y duplicidad | No consulta fuentes externas |
 | LLM auditor | Explica el resultado matemático | No puede cambiar el puntaje local |

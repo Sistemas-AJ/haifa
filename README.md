@@ -1,6 +1,6 @@
 # HAIFA — Herramienta Analítica de Inferencia Forense Artificial
 
-Prueba de concepto local para revisar comprobantes peruanos mediante un flujo híbrido: OCR multimodal, confirmación humana, Isolation Forest, Z-score, reglas contables y síntesis narrativa asistida por un LLM.
+Prueba de concepto local para revisar comprobantes peruanos mediante un flujo híbrido: OCR multimodal, confirmación humana, XGBoost con explicaciones SHAP, Isolation Forest, Z-score, reglas contables y síntesis narrativa asistida por un LLM.
 
 ## Qué incluye
 
@@ -9,7 +9,8 @@ Prueba de concepto local para revisar comprobantes peruanos mediante un flujo h�
 - Flujo de dos pasos: extracción OCR y confirmación antes del análisis.
 - Histórico sintético reproducible de 50 000 compras de una ferretería.
 - Anomalías etiquetadas: montos atípicos, IGV inconsistente, descuadres, fechas futuras, proveedor desconocido y duplicidad.
-- `IsolationForest`, percentil de anomalía y Z-score por proveedor.
+- `XGBoost` supervisado con explicación SHAP por alerta, `IsolationForest` no supervisado y Z-score por proveedor.
+- Evaluación sin fuga de datos (partición 60/20/20), validación cruzada y experimentos de generalización: ver [`docs/MODELO_ML.md`](docs/MODELO_ML.md).
 - Semáforo Verde/Amarillo/Rojo con evidencias concretas.
 - DeepSeek como proveedor preferido y OpenAI como fallback.
 - Análisis determinista disponible aunque el LLM narrativo falle.

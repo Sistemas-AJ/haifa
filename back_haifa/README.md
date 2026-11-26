@@ -10,12 +10,14 @@ Para comprender el flujo de evaluación, las fuentes de contraste y las limitaci
 |---|---|
 | `config.py` | Lee `.env`, resuelve rutas, proveedor LLM y parámetros locales. |
 | `schemas.py` | Define los contratos validados de OCR, evaluación, hallazgos y respuesta. |
-| `model_features.py` | Aplica exactamente las mismas transformaciones en entrenamiento e inferencia. |
-| `stats_engine.py` | Carga el modelo, calcula percentiles y desviaciones robustas, y ejecuta reglas explicables. |
+| `model_features.py` | Aplica exactamente las mismas transformaciones en entrenamiento e inferencia y calcula los valores SHAP. |
+| `stats_engine.py` | Carga los modelos, calcula la probabilidad de XGBoost con sus variables determinantes, percentiles y desviaciones robustas, y ejecuta reglas explicables. |
 | `agent.py` | Envía la imagen al modelo multimodal, aplica fallback y coordina function calling. |
 | `main.py` | Expone únicamente la API FastAPI, limita archivos y valida imágenes. |
 | `dataset/generador_faker.py` | Crea el histórico y las anomalías sintéticas con semilla fija. |
-| `ml_model/train.py` | Entrena, calibra, evalúa y exporta el Isolation Forest. |
+| `ml_model/core.py` | Protocolo compartido: partición, modelos, umbral y métricas. |
+| `ml_model/train.py` | Entrena Isolation Forest y XGBoost, los compara con las reglas y exporta los artefactos. |
+| `ml_model/evaluate.py` | Validación cruzada y experimento de tipo de fraude fuera. |
 
 ## Configuración
 
@@ -37,23 +39,26 @@ En modo `auto`, DeepSeek se intenta primero y OpenAI después. Sin claves, `/api
 
 ```bash
 uv run python dataset/generador_faker.py --rows 50000 --seed 2026 --fraud-rate 0.04
-uv run python ml_model/train.py --seed 2026
+uv run python ml_model/train.py --seed 2026     # ~30 s
+uv run python ml_model/evaluate.py --seed 2026  # opcional: CV y generalización, ~40 s
 ```
 
 El dataset usa nombres y RUC sintéticos. Simula compras de materiales, herramientas, electricidad, plomería, seguridad, transporte, alimentación/hotel y servicios profesionales. No usa la hora como variable.
 
 El entrenamiento exporta:
 
-- `modelo_forense.joblib`: pipeline, umbral, distribución de puntajes, montos por proveedor y claves documentales.
+- `modelo_forense.joblib`: Isolation Forest, XGBoost, umbrales, distribución de puntajes, montos por proveedor y claves documentales.
 - `estadisticas_historicas.json`: media, desviación, mediana, MAD, cuartiles, P95/P99, variación y vigencia por proveedor.
-- `metricas_modelo.json`: métricas separadas del Isolation Forest y del flujo híbrido.
+- `metricas_modelo.json`: precisión, sensibilidad, F1 con IC 95 %, falsas alertas, sensibilidad por tipo de fraude e importancia SHAP de cada modelo y de los híbridos.
+- `evaluacion_modelos.json`: validación cruzada y experimento de tipo de fraude fuera.
 
-La métrica híbrida es la relevante para la PoC. Las métricas se obtienen sobre datos sintéticos y no deben presentarse como validación de desempeño en producción.
+La métrica relevante para la PoC es la del híbrido *controles deterministas + XGBoost*; el análisis completo está en [`docs/MODELO_ML.md`](../docs/MODELO_ML.md). Las métricas se obtienen sobre datos sintéticos y no deben presentarse como validación de desempeño en producción.
 
 ## Riesgo explicable
 
 El puntaje de 0 a 100 combina:
 
+- probabilidad del clasificador XGBoost sobre su umbral, con las variables determinantes (SHAP);
 - cola del percentil de anomalía del Isolation Forest;
 - desviación del monto frente al proveedor;
 - proveedor nuevo o RUC estructuralmente inválido;
