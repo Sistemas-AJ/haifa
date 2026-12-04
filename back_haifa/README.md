@@ -88,17 +88,22 @@ Devuelve las métricas guardadas del último entrenamiento.
 
 Recibe `multipart/form-data` con el campo `file`. Admite JPG, PNG o WebP hasta el límite configurado. Devuelve un `OCRDocument` editable.
 
+### `POST /api/v1/ocr/batch`
+
+Recibe de 1 a 10 imágenes en campos `files` repetidos de un formulario `multipart/form-data`. El campo opcional `mode` acepta `parallel` (predeterminado, hasta tres lecturas simultáneas por lote) o `sequential` (una lectura por vez).
+
+Devuelve una lista en el orden de envío. Cada elemento incluye `filename` y el mismo objeto OCR del endpoint individual en `result`, o un mensaje en `error` si ese archivo falla.
+
 ### `POST /api/v1/analyze`
 
 Recibe el `OCRDocument` confirmado como JSON. Devuelve nivel/puntaje, hallazgos, métricas explicables y reporte narrativo.
 
 ## Privacidad y límites
 
-- FastAPI lee la imagen en memoria, la valida y no la escribe en disco.
+- FastAPI valida las imágenes y cierra los archivos temporales de la carga. HAIFA no conserva las imágenes.
 - La imagen sí se transmite al proveedor LLM elegido para realizar OCR; aplican sus políticas de tratamiento.
 - Los resultados no se guardan en base de datos.
 - No se consulta SUNAT, bancos, listas restrictivas ni tipos de cambio externos.
-- El endpoint procesa un documento por solicitud y no implementa colas batch.
 - El texto del LLM no puede modificar el puntaje local ni ejecutar funciones arbitrarias.
 - La narración se valida contra la tasa confirmada; si introduce porcentajes no respaldados, se descarta y se usa el informe determinista.
 

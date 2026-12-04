@@ -1,4 +1,4 @@
-|<!doctype html>
+<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -23,38 +23,40 @@
       <div>
         <p class="eyebrow">Control previo de comprobantes</p>
         <h1>Una revisión clara antes de decidir.</h1>
-        <p class="hero-copy">Carga un comprobante, confirma la lectura y recibe un análisis explicable basado en historial, reglas contables e inteligencia artificial.</p>
+        <p class="hero-copy">Carga uno o varios comprobantes, confirma la lectura y recibe un análisis explicable basado en historial, reglas contables e inteligencia artificial.</p>
       </div>
       <div class="privacy-note">
         <span aria-hidden="true">◒</span>
-        <div><small>La imagen no se almacena en HAIFA.</small></div>
+        <div><small>Las imágenes no se almacenan en HAIFA.</small></div>
       </div>
     </section>
 
     <nav class="steps" aria-label="Progreso del análisis">
-      <div class="step is-active" data-step="1" role="button" tabindex="0"><span>1</span><p><strong>Cargar</strong><small>Comprobante</small></p></div>
+      <div class="step is-active" data-step="1" role="button" tabindex="0"><span>1</span><p><strong>Cargar</strong><small>Comprobantes</small></p></div>
       <div class="step is-disabled" data-step="2" role="button" tabindex="-1"><span>2</span><p><strong>Confirmar</strong><small>Datos extraídos</small></p></div>
       <div class="step is-disabled" data-step="3" role="button" tabindex="-1"><span>3</span><p><strong>Evaluar</strong><small>Riesgo y evidencia</small></p></div>
     </nav>
 
     <section class="workspace panel" id="upload-section">
       <div class="section-heading">
-        <div><p class="section-number">01</p><h2>Carga el comprobante</h2></div>
+        <div><p class="section-number">01</p><h2>Cargar comprobantes</h2></div>
         <p>Facturas, boletas o recibos por honorarios en JPG, PNG o WebP.</p>
       </div>
       <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-describedby="file-rules">
-        <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <input id="file-input" type="file" multiple accept="image/jpeg,image/png,image/webp" hidden>
         <div class="upload-icon" aria-hidden="true">↑</div>
-        <h3>Arrastra la imagen aquí</h3>
-        <p>o <button class="text-button" id="select-file" type="button">selecciónala desde tu equipo</button></p>
-        <small id="file-rules">Tamaño máximo: 10 MB</small>
+        <h3>Arrastra las imágenes aquí</h3>
+        <p>o <button class="text-button" id="select-file" type="button">selecciónalas desde tu equipo</button></p>
+        <small id="file-rules">Hasta 10 imágenes de 10 MB cada una</small>
       </div>
-      <div class="file-card is-hidden" id="file-card">
-        <img id="image-preview" alt="Vista previa del comprobante seleccionado">
-        <div><strong id="file-name"></strong><small id="file-size"></small></div>
-        <button type="button" class="ghost-button" id="change-file">Cambiar</button>
-      </div>
+      <ul id="file-list" class="file-list is-hidden"></ul>
       <div class="actions" id="upload-actions">
+        <label class="batch-mode is-hidden" id="batch-mode">Modo de lectura
+          <select id="ocr-mode">
+            <option value="parallel">En paralelo</option>
+            <option value="sequential">Una por una</option>
+          </select>
+        </label>
         <button type="button" class="ghost-button is-hidden" id="reextract-button">Reextraer datos</button>
         <button type="button" class="primary-button is-hidden" id="continue-button">Continuar a confirmación <span>→</span></button>
         <button type="button" class="primary-button" id="extract-button" disabled>Extraer datos <span>→</span></button>
@@ -66,9 +68,11 @@
         <div><p class="section-number">02</p><h2>Confirma la lectura</h2></div>
         <p>Corrige cualquier dato antes de ejecutar la evaluación.</p>
       </div>
+      <div id="confirm-list" class="document-list"></div>
+      <template id="confirm-template">
       <div class="ocr-layout">
-        <aside class="document-preview"><img id="confirm-preview" alt="Comprobante que se está verificando"></aside>
-        <form id="confirm-form" class="document-form">
+        <aside class="document-preview"><img class="confirm-preview" alt="Comprobante que se está verificando"></aside>
+        <form class="document-form">
           <div class="form-block">
             <h3>Identificación</h3>
             <div class="form-grid">
@@ -105,19 +109,28 @@
               <label class="span-2">Concepto<textarea name="concept" rows="3" maxlength="800"></textarea></label>
             </div>
           </div>
-          <div class="ocr-advice" id="ocr-advice"></div>
-          <div class="actions actions-split">
-            <button type="button" class="ghost-button" id="back-button">← Volver</button>
-            <div class="actions-group">
-              <button type="button" class="ghost-button is-hidden" id="to-result-button">Ver evaluación <span>→</span></button>
-              <button type="submit" class="primary-button" id="analyze-button">Confirmar y evaluar <span>→</span></button>
-            </div>
-          </div>
+          <div class="ocr-advice"></div>
         </form>
+      </div>
+      </template>
+      <div class="actions actions-split">
+        <button type="button" class="ghost-button" id="back-button">← Volver</button>
+        <div class="actions-group">
+          <button type="button" class="ghost-button is-hidden" id="to-result-button">Ver evaluación <span>→</span></button>
+          <button type="button" class="primary-button" id="analyze-button">Confirmar y evaluar <span>→</span></button>
+        </div>
       </div>
     </section>
 
     <section class="workspace is-hidden" id="result-section" aria-live="polite">
+      <section class="panel batch-summary is-hidden" id="batch-summary">
+        <h2>Dictamen orientativo del lote</h2>
+        <p id="batch-coverage"></p>
+        <ul id="batch-counts"></ul>
+        <label>Ver dictamen individual <select id="result-select"></select></label>
+        <p id="result-error" role="status"></p>
+      </section>
+      <div id="individual-result">
       <article class="verdict panel" id="verdict-card">
         <div class="risk-gauge" aria-hidden="true"><span id="risk-score">0</span><small>/ 100</small></div>
         <div class="verdict-main">
@@ -183,9 +196,10 @@
         </aside>
       </div>
       <p class="disclaimer" id="disclaimer"></p>
+      </div>
       <div class="actions actions-split">
         <button type="button" class="ghost-button" id="back-to-confirm">← Modificar datos</button>
-        <button type="button" class="primary-button" id="new-analysis">Analizar otro comprobante</button>
+        <button type="button" class="primary-button" id="new-analysis">Iniciar otro análisis</button>
       </div>
     </section>
   </main>

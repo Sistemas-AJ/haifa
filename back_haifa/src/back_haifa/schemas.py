@@ -96,6 +96,12 @@ class OCRResponse(BaseModel):
     notice: str = "Verifique y corrija los campos antes de confirmar el analisis."
 
 
+class OCRBatchItem(BaseModel):
+    filename: str
+    result: OCRResponse | None = None
+    error: str | None = None
+
+
 class RiskLevel(StrEnum):
     VERDE = "Verde"
     AMARILLO = "Amarillo"

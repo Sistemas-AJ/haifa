@@ -1,10 +1,13 @@
 """Pruebas de integración de los endpoints locales y su contrato JSON."""
 
+import asyncio
+
 import httpx
 import pytest
 
+from back_haifa import main
 from back_haifa.main import app
-from back_haifa.schemas import OCRDocument
+from back_haifa.schemas import OCRDocument, OCRResponse
 
 
 def api_client() -> httpx.AsyncClient:
@@ -55,3 +58,38 @@ async def test_ocr_rejects_non_image() -> None:
             files={"file": ("fake.png", b"not an image", "image/png")},
         )
     assert response.status_code == 400
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("mode, expected_concurrency", [("parallel", 3), ("sequential", 1)])
+async def test_ocr_batch_preserves_order_and_partial_results(monkeypatch, mode, expected_concurrency):
+    active = peak = 0
+    document = OCRDocument()
+    original = main.read_document
+
+    async def extract(file):
+        nonlocal active, peak
+        if file.filename == "invalid.png":
+            return await original(file)
+        active += 1
+        peak = max(peak, active)
+        try:
+            await asyncio.sleep(0.01 if file.filename == "first.png" else 0.001)
+            return OCRResponse(document=document, provider="test", model="test")
+        finally:
+            active -= 1
+
+    monkeypatch.setattr(main, "read_document", extract)
+    names = ["first.png", "invalid.png", "third.png", "fourth.png", "fifth.png"]
+    async with api_client() as client:
+        response = await client.post(
+            "/api/v1/ocr/batch",
+            data={"mode": mode},
+            files=[("files", (name, b"image", "image/png")) for name in names],
+        )
+    assert response.status_code == 200
+    results = response.json()
+    assert [item["filename"] for item in results] == names
+    assert [item["result"] is not None for item in results] == [True, False, True, True, True]
+    assert results[1]["error"] == "El contenido no es una imagen válida."
+    assert peak == expected_concurrency

@@ -73,10 +73,6 @@ main { max-width: 1180px; margin: 0 auto; padding: 64px 28px 84px; }
 .dropzone p { color: var(--muted); margin: 0 0 12px; }
 .dropzone small { color: #8d887c; }
 .text-button { padding: 0; border: 0; background: none; color: var(--yellow-dark); text-decoration: underline; font-weight: 700; }
-.file-card { display: grid; grid-template-columns: 72px 1fr auto; gap: 18px; align-items: center; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: #faf8f1; }
-.file-card img { width: 72px; height: 72px; object-fit: cover; border-radius: 9px; }
-.file-card strong, .file-card small { display: block; }
-.file-card small { color: var(--muted); margin-top: 5px; }
 .actions { display: flex; justify-content: flex-end; margin-top: 28px; }
 .actions-split { justify-content: space-between; }
 .primary-button, .ghost-button { min-height: 48px; padding: 0 22px; border-radius: 10px; border: 1px solid var(--ink); font-weight: 750; }
@@ -319,3 +315,17 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--y
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+.file-list { margin: 16px 0 0; padding-left: 24px; overflow-wrap: anywhere; }
+.batch-mode, .batch-summary label { display: grid; gap: 6px; }
+.document-list details { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 12px; }
+.document-list summary { padding: 16px; cursor: pointer; font-weight: 650; overflow-wrap: anywhere; }
+.document-list details > .ocr-layout, .document-list details > p { margin: 0 16px 16px; }
+.batch-summary { margin-bottom: 18px; padding: 22px; }
+.batch-summary ul { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; list-style: none; }
+.batch-summary li { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; border-left: 4px solid var(--risk-color, var(--line)); }
+.batch-summary select { max-width: 100%; }
+.analysis-error { color: #9d2b21; }
+.batch-summary .risk-Verde { --risk-color: var(--green); }
+.batch-summary .risk-Amarillo { --risk-color: var(--yellow); }
+.batch-summary .risk-Rojo { --risk-color: var(--red); }

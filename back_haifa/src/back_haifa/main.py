@@ -2,24 +2,29 @@
 
 from __future__ import annotations
 
+import asyncio
 import io
 import json
 import os
 from contextlib import asynccontextmanager
+from typing import Annotated, Literal
 
 import uvicorn
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from PIL import Image, UnidentifiedImageError
 
 from .agent import analyze_document, extract_document
 from .config import get_settings
-from .schemas import AnalysisResponse, HealthResponse, OCRDocument, OCRResponse
+from .schemas import AnalysisResponse, HealthResponse, OCRBatchItem, OCRDocument, OCRResponse
 from .stats_engine import load_assets
 
 
 settings = get_settings()
 SUPPORTED_MIME = {"image/jpeg", "image/png", "image/webp"}
+MAX_BATCH_FILES = 10
+MAX_BATCH_CONCURRENCY = 3
 
 
 @asynccontextmanager
@@ -64,6 +69,10 @@ async def model_metrics() -> dict:
 
 @app.post("/api/v1/ocr", response_model=OCRResponse, tags=["analysis"])
 async def ocr(file: UploadFile = File(..., description="JPG, PNG o WebP del comprobante")) -> OCRResponse:
+    return await read_document(file)
+
+
+async def read_document(file: UploadFile) -> OCRResponse:
     content_type = (file.content_type or "").lower()
     if content_type not in SUPPORTED_MIME:
         raise HTTPException(status_code=415, detail="Use una imagen JPG, PNG o WebP.")
@@ -77,10 +86,34 @@ async def ocr(file: UploadFile = File(..., description="JPG, PNG o WebP del comp
     try:
         with Image.open(io.BytesIO(content)) as image:
             image.verify()
-    except (UnidentifiedImageError, OSError):
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
         raise HTTPException(status_code=400, detail="El contenido no es una imagen válida.") from None
-    # La PoC procesa un documento por vez; la llamada se mantiene en el proceso local.
-    return extract_document(content, content_type, settings)
+    return await run_in_threadpool(extract_document, content, content_type, settings)
+
+
+@app.post("/api/v1/ocr/batch", response_model=list[OCRBatchItem], tags=["analysis"])
+async def ocr_batch(
+    files: Annotated[list[UploadFile], File(min_length=1, max_length=MAX_BATCH_FILES)],
+    mode: Annotated[Literal["parallel", "sequential"], Form()] = "parallel",
+) -> list[OCRBatchItem]:
+    """Devuelve un resultado o un error por archivo, en el orden recibido."""
+
+    slots = asyncio.Semaphore(MAX_BATCH_CONCURRENCY)
+
+    async def process(file: UploadFile) -> OCRBatchItem:
+        filename = file.filename or "Imagen"
+        try:
+            async with slots:
+                result = await read_document(file)
+        except HTTPException as exc:
+            return OCRBatchItem(filename=filename, error=exc.detail)
+        except RuntimeError as exc:
+            return OCRBatchItem(filename=filename, error=str(exc))
+        return OCRBatchItem(filename=filename, result=result)
+
+    if mode == "sequential":
+        return [await process(file) for file in files]
+    return await asyncio.gather(*(process(file) for file in files))
 
 
 @app.post("/api/v1/analyze", response_model=AnalysisResponse, tags=["analysis"])
