@@ -317,7 +317,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--y
 }
 
 .file-list { margin: 16px 0 0; padding-left: 24px; overflow-wrap: anywhere; }
-.batch-mode, .batch-summary label { display: grid; gap: 6px; }
+.batch-summary label { display: grid; gap: 6px; }
 .document-list details { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 12px; }
 .document-list summary { padding: 16px; cursor: pointer; font-weight: 650; overflow-wrap: anywhere; }
 .document-list details > .ocr-layout, .document-list details > p { margin: 0 16px 16px; }
@@ -329,3 +329,24 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--y
 .batch-summary .risk-Verde { --risk-color: var(--green); }
 .batch-summary .risk-Amarillo { --risk-color: var(--yellow); }
 .batch-summary .risk-Rojo { --risk-color: var(--red); }
+
+.analysis-animation { width: min(360px, 85vw); margin-top: 12px; }
+.loading:has(.analysis-animation:not(.is-hidden)) .spinner { display: none; }
+.analysis-track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.analysis-track span { height: 5px; border-radius: 4px; background: rgba(255, 255, 255, .22); }
+.analysis-track .is-past { background: var(--yellow); }
+.analysis-track .is-current:not(:last-child) {
+  background: linear-gradient(var(--yellow), var(--yellow)) left / 100% 100% no-repeat rgba(255, 255, 255, .22);
+  animation: analysis-fill 600ms ease-out;
+}
+.analysis-track .is-current:last-child {
+  background: linear-gradient(var(--yellow), var(--yellow)) left / 50% 100% no-repeat rgba(255, 255, 255, .22);
+  animation: analysis-fill 600ms ease-out;
+}
+.analysis-animation p { min-height: 2.8em; line-height: 1.4; }
+@keyframes analysis-fill {
+  from { background-size: 0 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .analysis-track span { animation: none !important; }
+}

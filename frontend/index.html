@@ -51,12 +51,6 @@
       </div>
       <ul id="file-list" class="file-list is-hidden"></ul>
       <div class="actions" id="upload-actions">
-        <label class="batch-mode is-hidden" id="batch-mode">Modo de lectura
-          <select id="ocr-mode">
-            <option value="parallel">En paralelo</option>
-            <option value="sequential">Una por una</option>
-          </select>
-        </label>
         <button type="button" class="ghost-button is-hidden" id="reextract-button">Reextraer datos</button>
         <button type="button" class="primary-button is-hidden" id="continue-button">Continuar a confirmación <span>→</span></button>
         <button type="button" class="primary-button" id="extract-button" disabled>Extraer datos <span>→</span></button>
@@ -206,6 +200,10 @@
 
   <div class="loading is-hidden" id="loading" role="status" aria-live="assertive">
     <div class="spinner"></div><strong id="loading-title">Procesando comprobante</strong><p id="loading-copy">Esto puede tomar unos segundos.</p>
+    <div class="analysis-animation is-hidden" id="analysis-animation">
+      <div class="analysis-track" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <p id="analysis-phase"></p>
+    </div>
   </div>
   <div class="toast is-hidden" id="toast" role="alert"></div>
   <script type="module" src="/app/app.js"></script>

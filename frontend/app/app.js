@@ -212,6 +212,44 @@ function setLoading(active, title = "Procesando comprobante", copy = "Esto puede
   $("#loading").classList.toggle("is-hidden", !active);
 }
 
+function startAnalysisAnimation() {
+  const phases = [
+    "Evaluando señales de riesgo con XGBoost…",
+    "Calculando el Z-score frente al historial…",
+    "Revisando importes y consistencia tributaria…",
+    "Preparando el dictamen…",
+  ];
+  const panel = $("#analysis-animation");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const interval = 600;
+  let current = 0;
+  const segments = panel.querySelectorAll(".analysis-track span");
+  const render = () => {
+    $("#analysis-phase").textContent = phases[current];
+    segments.forEach((segment, index) => {
+      segment.classList.toggle("is-past", index < current);
+      segment.classList.toggle("is-current", index === current);
+    });
+  };
+  render();
+  panel.classList.remove("is-hidden");
+  const timer = window.setInterval(() => {
+    current += 1;
+    render();
+    if (current === phases.length - 1) window.clearInterval(timer);
+  }, interval);
+  const ready = reducedMotion
+    ? Promise.resolve()
+    : new Promise((resolve) => window.setTimeout(resolve, interval * phases.length));
+  return {
+    ready,
+    stop() {
+      window.clearInterval(timer);
+      panel.classList.add("is-hidden");
+    },
+  };
+}
+
 function canGoToStep(step) {
   if (step === 1) return true;
   if (step === 2) return state.extracted;
@@ -299,7 +337,6 @@ function setFiles(selection) {
     return row;
   }));
   $("#file-list").classList.remove("is-hidden");
-  $("#batch-mode").classList.toggle("is-hidden", files.length === 1);
   updateStepsUI();
 }
 
@@ -490,7 +527,6 @@ async function extract() {
   try {
     const body = new FormData();
     for (const item of state.documents) body.append(multiple ? "files" : "file", item.file);
-    if (multiple) body.append("mode", $("#ocr-mode").value);
     const payload = await api(multiple ? "/api/v1/ocr/batch" : "/api/v1/ocr", { method: "POST", body });
     const results = multiple ? payload : [{ result: payload }];
     state.documents.forEach((item, index) => {
@@ -542,6 +578,10 @@ async function analyze(event) {
   if (state.busy) return;
   const readable = state.documents.filter((item) => item.form);
   const pending = readable.filter((item) => !item.analysis);
+  if (!pending.length) {
+    if (canGoToStep(3)) showResults();
+    return;
+  }
   for (const item of pending) {
     if (item.form.checkValidity()) continue;
     if (item.details) item.details.open = true;
@@ -550,6 +590,7 @@ async function analyze(event) {
   }
 
   setLoading(true, "Evaluando el riesgo", "Contrastando historial, aritmética y señales documentales.");
+  const animation = startAnalysisAnimation();
   try {
     for (const [index, item] of pending.entries()) {
       if (pending.length > 1) $("#loading-title").textContent = `Evaluando ${index + 1} de ${pending.length}`;
@@ -571,9 +612,14 @@ async function analyze(event) {
         item.form.append(message);
       }
     }
-    if (canGoToStep(3)) showResults();
-    else if (pending.length) showToast(pending[0].analysisError);
+    if (canGoToStep(3)) {
+      await animation.ready;
+      showResults();
+    } else {
+      showToast(pending[0].analysisError);
+    }
   } finally {
+    animation.stop();
     setLoading(false);
   }
 }
@@ -586,7 +632,6 @@ function reset() {
   confirmations.replaceChildren();
   $("#file-list").replaceChildren();
   $("#file-list").classList.add("is-hidden");
-  $("#batch-mode").classList.add("is-hidden");
   goTo("upload", 1);
 }
 
